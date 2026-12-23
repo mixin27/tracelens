@@ -1,6 +1,6 @@
 # 0006 · M1 implementation decisions and evidence
 
-- **Status:** Proposed (needs maintainer review before M2)
+- **Status:** Accepted (the M2 start on 2026-12-23 implied approval; M2 work is recorded in ADR 0007)
 - **Date:** 2026-12-22
 - **Builds on:** [0005](0005-m0-findings.md) (all six M0 decisions approved)
 

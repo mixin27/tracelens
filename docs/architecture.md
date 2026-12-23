@@ -31,10 +31,11 @@ flowchart TD
 - **Core (`tracelens`) is generic.** It knows about traces, spans, events,
   links, outcomes, monotonic time, buffers, the VM bridge and export. It has no
   SQL knowledge.
-- **Modules define event kinds.** `tracelens_sql` defines `db.call`,
-  `db.transaction`, `db.batch`, `db.cursor` and `db.stream`, plus the SQL shape
-  sanitizer, the SQLite plan parser and the SQL rules. Driver adapters depend
-  on it. A future `tracelens_http` would define `http.request` the same way.
+- **Modules define event kinds.** `tracelens_sql` defines `db.open`,
+  `db.call`, `db.transaction`, `db.batch` and `db.cursor`, plus the SQL shape
+  sanitizer, the SQLite plan parser (M4) and the SQL rules (M4). Driver
+  adapters depend on it. Core itself defines the generic `stream.subscription`,
+  `stream.emission` and `stream.error` kinds used by `observeStream`. A future `tracelens_http` would define `http.request` the same way.
 - **Analysis is portable.** Rules and aggregation compile for both VM and web,
   so the DevTools extension and the CLI produce identical findings from the same
   session.
@@ -81,7 +82,12 @@ final items = await lens.trace('feed.load', () async {
 
 - Monitors are **instance-scoped** and injected at composition. There is no
   global factory replacement, no extra connection and no automatic observer.
-- `lens.observeStream(name, stream)` records the subscription lifecycle and emissions.
+- `lens.observeStream(name, stream)` records one `stream.subscription` span
+  per listener (listen to cancel/done, with emission and pause counts) and one
+  `stream.emission` instant event per data event, with an item count for
+  lists. It wraps without subscribing, keeps `isBroadcast`, and returns the
+  source unchanged when the lens is off. `lens.instant(kind)` records a
+  zero-duration event.
 - `lens.snapshot()` produces a safe export. `stop()`, `clear()` and `dispose()`
   are idempotent.
 - Results, exception identity, stack traces and transaction semantics are
@@ -93,7 +99,18 @@ final items = await lens.trace('feed.load', () async {
 - Within an isolate, context flows through **zone values** (no new error zone).
   The parent is captured at invocation and never guessed from timing.
 - Across isolates, the application passes a small serializable **context token**
-  over a channel it owns. Otherwise the work appears unlinked.
+  over a channel it owns. Otherwise the work appears unlinked:
+
+  ```dart
+  port.send({'job': job, 'trace': lens.exportContext()?.toJson()});
+  // in the worker isolate, with its own lens:
+  await workerLens.runWithContext(TraceContext.tryParse(msg['trace']), work);
+  ```
+
+  The token holds only the session, trace and span IDs, all safe labels.
+  `tryParse` rejects anything else. Spans created under a remote context
+  carry session-qualified IDs (`<session>:<id>`) for `trace` and `parent`, so
+  a tool can join the two sessions.
 - Long-lived streams and fan-out use **links**, not parent/child, so later
   emissions are not attached to the first request.
 

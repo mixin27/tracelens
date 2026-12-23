@@ -9,6 +9,7 @@ workspace:
   - packages/tracelens
   - packages/tracelens_sql
   - packages/tracelens_drift
+  - packages/tracelens_sqflite
   - packages/tracelens_cli
   - examples/dart_import_job
   - examples/flutter_issue_feed
