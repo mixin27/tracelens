@@ -15,10 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # "latest" resolves newest allowed versions; "lowest" checks declared minimums.
+        # "latest" resolves newest allowed versions; "lowest" checks the declared
+        # minimums of our direct runtime dependencies (tool/direct_dependencies.txt).
         resolution: [latest, lowest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: subosito/flutter-action@v2
         with:
@@ -33,10 +34,13 @@ jobs:
       - name: Resolve dependencies
         if: steps.ws.outputs.present == 'true'
         run: |
+          flutter pub get
           if [ "${{ matrix.resolution }}" = "lowest" ]; then
-            flutter pub downgrade
-          else
-            flutter pub get
+            # Lower only our direct runtime dependencies to their declared
+            # minimums. A full `pub downgrade` also lowers test tooling
+            # (e.g. frontend_server_client) to versions that no longer work
+            # with the current SDK, which says nothing about our constraints.
+            flutter pub downgrade $(cat tool/direct_dependencies.txt)
           fi
 
       - name: Format

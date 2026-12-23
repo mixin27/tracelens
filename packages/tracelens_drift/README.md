@@ -27,4 +27,18 @@ background executor, durations include isolate transport, SQLite work and row
 materialization.
 
 Results, errors and transaction behavior are unchanged, and a disabled lens
-delegates directly. Watch-stream observation comes in M2.
+delegates directly.
+
+## Watch streams
+
+```dart
+final feed = (db.select(db.issues)..limit(50)).watchTraced(lens, 'feed.items');
+```
+
+`watchTraced` wraps `watch()` with `TraceLens.observeStream`. Each listener
+gets a `stream.subscription` span (listen to cancel or done, with emission and
+pause counts) and each result list gets a `stream.emission` event with its row
+count. Re-run selects are recorded by the interceptor as separate `db.call`
+events. Emissions are **not** linked to a particular execution, because Drift
+does not expose that link. Broadcast semantics are kept, and no hidden
+subscription is added.

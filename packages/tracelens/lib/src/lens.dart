@@ -10,6 +10,7 @@ import 'labels.dart';
 import 'outcome.dart';
 import 'ring_buffer.dart';
 import 'session.dart';
+import 'stream_observer.dart';
 import 'vm_bridge.dart';
 
 /// Version of this package, written into exports.
@@ -65,6 +66,62 @@ final class LocalConfig {
   final Map<String, String> metadata;
 }
 
+/// A small, serializable reference to a span, used to continue a trace in
+/// another isolate over a channel that the application owns.
+///
+/// ```dart
+/// // Sending isolate
+/// final ctx = lens.exportContext();
+/// port.send({'job': job, 'trace': ctx?.toJson()});
+///
+/// // Receiving isolate (its own lens)
+/// final ctx = TraceContext.tryParse(message['trace']);
+/// await workerLens.runWithContext(ctx, () => processJob(message['job']));
+/// ```
+///
+/// Spans created under a remote context use session-qualified IDs
+/// (`<session>:<span>`), so tools can join sessions without ID collisions.
+final class TraceContext {
+  /// Creates a context. Prefer [TraceLens.exportContext].
+  const TraceContext({
+    required this.session,
+    required this.trace,
+    required this.span,
+  });
+
+  /// Session of the lens that created the span.
+  final String session;
+
+  /// Trace ID within that session.
+  final String trace;
+
+  /// Span ID within that session.
+  final String span;
+
+  /// JSON form: only short safe labels.
+  Map<String, String> toJson() => {
+    'session': session,
+    'trace': trace,
+    'span': span,
+  };
+
+  /// Parses an untrusted message; returns null unless every field is a safe
+  /// label.
+  static TraceContext? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final session = json['session'];
+    final trace = json['trace'];
+    final span = json['span'];
+    if (session is! String || trace is! String || span is! String) return null;
+    if (!isSafeLabel(session) || !isSafeLabel(trace) || !isSafeLabel(span)) {
+      return null;
+    }
+    return TraceContext(session: session, trace: trace, span: span);
+  }
+
+  String _qualify(String id) => id.contains(':') ? id : '$session:$id';
+}
+
 /// An operation in flight. Pass it back to [TraceLens.end].
 final class SpanToken {
   SpanToken._(
@@ -79,6 +136,18 @@ final class SpanToken {
     this._attrs,
     this._startUs,
   );
+
+  SpanToken._remote(this._lens, TraceContext ctx)
+    : _generation = -1,
+      _startUs = 0,
+      _attrs = const {},
+      span = ctx._qualify(ctx.span),
+      trace = ctx._qualify(ctx.trace),
+      parent = null,
+      kind = 'remote',
+      name = null,
+      group = null,
+      _ended = true;
 
   final TraceLens _lens;
   final int _generation;
@@ -216,6 +285,73 @@ final class TraceLens {
         rethrow;
       }
     }, zoneValues: {_zoneKey: token});
+  }
+
+  /// Wraps [source] so that each subscription and emission is recorded.
+  ///
+  /// Records one `stream.subscription` span per listener (from listen to
+  /// cancel or done, with emission and pause counts) and one
+  /// `stream.emission` instant event per data event. The parent is the span
+  /// active when `listen` is called. No hidden subscription is added and
+  /// broadcast semantics are preserved. Item counts are taken from `List`
+  /// values (or [itemCount]); values are never inspected otherwise.
+  Stream<T> observeStream<T>(
+    String name,
+    Stream<T> source, {
+    int? Function(T value)? itemCount,
+  }) {
+    if (!_enabled) return source;
+    return ObservedStream<T>(this, name, source, itemCount);
+  }
+
+  /// Records an instantaneous event (zero duration), e.g. a stream emission.
+  void instant(
+    String kind, {
+    String? name,
+    String? group,
+    Map<String, Object?>? attrs,
+    SpanToken? parent,
+    Outcome outcome = Outcome.ok,
+    Object? error,
+  }) {
+    final token = begin(
+      kind,
+      name: name,
+      group: group,
+      attrs: attrs,
+      parent: parent,
+    );
+    end(token, outcome: outcome, error: error);
+  }
+
+  /// A serializable reference to [currentSpan], or null when there is none
+  /// or the lens is disabled.
+  TraceContext? exportContext() {
+    final span = currentSpan;
+    if (span == null || span.trace == null || !_enabled) return null;
+    return TraceContext(session: _session, trace: span.trace!, span: span.span);
+  }
+
+  /// Runs [body] so that spans it creates continue the trace in [context]
+  /// (from another isolate). With a null context, runs [body] unchanged.
+  Future<T> runWithContext<T>(
+    TraceContext? context,
+    Future<T> Function() body,
+  ) {
+    if (!_enabled || context == null) return body();
+    return runZoned(
+      body,
+      zoneValues: {_zoneKey: SpanToken._remote(this, context)},
+    );
+  }
+
+  /// Synchronous version of [runWithContext].
+  T runWithContextSync<T>(TraceContext? context, T Function() body) {
+    if (!_enabled || context == null) return body();
+    return runZoned(
+      body,
+      zoneValues: {_zoneKey: SpanToken._remote(this, context)},
+    );
   }
 
   /// The innermost span of this lens in the current zone, if any.

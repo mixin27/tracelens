@@ -18,7 +18,10 @@ export 'src/lens.dart'
         TraceLens,
         LocalConfig,
         SpanToken,
+        TraceContext,
         tracelensVersion,
         appSpanKind,
         overflowGroup,
         errorTypeName;
+export 'src/stream_observer.dart'
+    show streamSubscriptionKind, streamEmissionKind, streamErrorKind;

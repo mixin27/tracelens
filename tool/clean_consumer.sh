@@ -13,10 +13,12 @@ cat > "$WORK/pubspec.yaml" <<YAML
 name: clean_consumer
 publish_to: none
 environment:
-  sdk: ^3.10.0
+  sdk: ^3.12.0
 dependencies:
   tracelens: {path: $ROOT/packages/tracelens}
   tracelens_drift: {path: $ROOT/packages/tracelens_drift}
+  tracelens_sqflite: {path: $ROOT/packages/tracelens_sqflite}
+  sqflite_common_ffi: ^2.4.8
   drift: ^2.36.0
   sqlite3: ^3.9.3
 dependency_overrides:
@@ -29,6 +31,8 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:tracelens/tracelens.dart';
 import 'package:tracelens_drift/tracelens_drift.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' as sq;
+import 'package:tracelens_sqflite/tracelens_sqflite.dart';
 
 class Db extends GeneratedDatabase {
   Db(super.e);
@@ -44,6 +48,13 @@ Future<void> main() async {
       .interceptWith(TraceLensDriftInterceptor(lens)));
   await lens.trace('consumer.run', () => db.customSelect('SELECT 1').get());
   await db.close();
+  sq.sqfliteFfiInit();
+  final sdb = await TraceLensSqflite.wrapFactory(
+    sq.databaseFactoryFfiNoIsolate,
+    lens,
+  ).openDatabase(sq.inMemoryDatabasePath);
+  await sdb.rawQuery('SELECT 1');
+  await sdb.close();
   print('enabled=${lens.isEnabled} events=${lens.snapshot().events.length}');
   lens.dispose();
 }
@@ -64,7 +75,7 @@ fi
 echo "== JIT (capture expected on)"
 out="$(env -u FLUTTER_ROOT "$DART" run bin/main.dart)"
 echo "$out"
-[[ "$out" == "enabled=true events=2" ]] || { echo "FAIL: JIT capture"; exit 1; }
+[[ "$out" == "enabled=true events=4" ]] || { echo "FAIL: JIT capture"; exit 1; }
 
 echo "== Web compile of core libraries"
 env -u FLUTTER_ROOT "$DART" compile js web/main.dart -o web/out.js >/dev/null

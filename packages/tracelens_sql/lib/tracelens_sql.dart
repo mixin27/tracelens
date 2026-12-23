@@ -8,6 +8,8 @@ export 'src/recorder.dart'
         dbCallKind,
         dbTransactionKind,
         dbBatchKind,
+        dbCursorKind,
+        dbOpenKind,
         sqlShapeDictionary;
 export 'src/sanitizer.dart'
     show SqlSanitizer, SqlShape, SqlOperation, normalizerVersion;
