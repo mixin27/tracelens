@@ -1,0 +1,21 @@
+name: tracelens_drift
+description: >-
+  Drift adapter for tracelens: records query timing, row counts, transactions and batches with sanitized SQL shapes.
+version: 0.1.0-dev.1
+repository: https://github.com/mixin27/tracelens/tree/main/packages/tracelens_drift
+issue_tracker: https://github.com/mixin27/tracelens/issues
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+# Add regular dependencies here.
+dependencies:
+  drift: ^2.36.0
+  tracelens: ^0.1.0-dev.1
+  tracelens_sql: ^0.1.0-dev.1
+
+dev_dependencies:
+  lints: ^6.0.0
+  sqlite3: ^3.9.3
+  test: ^1.25.6

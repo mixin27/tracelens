@@ -1,0 +1,7 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    # M0 throwaway probes; not part of the workspace (see probes/README.md).
+    - probes/**
+    - "**/build/**"

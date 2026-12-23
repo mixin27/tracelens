@@ -1,0 +1,35 @@
+# Roadmap
+
+1.0 is a **lean, development-time profiler** for Dart and Flutter apps that use
+Drift or sqflite (see [ADR 0002](adr/0002-lean-1.0-scope.md)). Each milestone
+ends with a reviewable change, a runnable example, tests and an evidence entry.
+
+| Milestone | Deliverable | Exit evidence | Status |
+|---|---|---|---|
+| **M0 Feasibility** | Throwaway probes: Drift `QueryInterceptor` on a background executor; `sqflite_common` logger vs decorator; VM `registerExtension` paging; release-mode guard | Findings in [ADR 0005](adr/0005-m0-findings.md) | Done on Dart VM (macOS); Flutter device checks pending |
+| **M1 Skeleton + first trace** | Workspace; core (trace/span API, zone context, ring buffer, export); `tracelens_sql` sanitizer v1; Drift adapter; CLI `validate`/`report`; Dart example without Flutter | CI green; privacy canaries pass; release guard tested | Done locally, incl. Android emulator ([ADR 0006](adr/0006-m1-implementation.md)); CI not yet run on GitHub; physical devices pending |
+| **M2 sqflite + coverage** | sqflite adapter (transactions, batches, cursors); Drift watch-stream observer; isolate context tokens | Driver parity tests: same results, errors and rollbacks with and without adapter | Not started |
+| **M3 DevTools** | Queries table, query detail, simple timeline, file import | Live on Android/iOS (debug and profile) and Dart VM; import matches CLI output | Not started |
+| **M4 Rules + plans** | App-owned plan probe; rules Q01–Q04; issue-feed fixture | CLI and panel produce identical findings on fixtures | Not started |
+| **M5 1.0 hardening** | Overhead benchmarks (target ≤5% median slowdown with local capture), 100k-event / 30-minute soak, docs, `dart pub publish --dry-run` | Every gate has evidence. Publishing is a separate maintainer action | Not started |
+
+## After 1.0
+
+- Session **compare** and CI regression budgets
+- Flutter **frame timing** overlay (`tracelens_flutter`)
+- Optional **BLoC** integration
+- **Opt-in aggregate metrics for shipped apps** (dual opt-in, host-owned sink;
+  design in [archive/original-spec.md](archive/original-spec.md) §5)
+- Non-database modules, e.g. `tracelens_http`
+- Validation on Flutter desktop and web
+- OpenTelemetry exporter, if there is demand
+
+## Reference workload (issue feed)
+
+A synthetic `issue` table with 12,000 rows, queried for the first page of open
+team-2 issues ordered by `updated DESC, id DESC`. Before the index, SQLite
+reports `SCAN issue` + `USE TEMP B-TREE FOR ORDER BY`. After
+`CREATE INDEX issue_feed ON issue(team, closed, updated DESC, id DESC)`, it
+reports `SEARCH issue USING INDEX issue_feed`. Keyset pagination returns all
+2,400 matching rows across 48 pages. The full SQL is in
+[archive/original-spec.md](archive/original-spec.md) §9.

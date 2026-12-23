@@ -1,0 +1,14 @@
+# Architecture decision records
+
+Each significant decision gets a short record: context, decision, consequences.
+Copy an existing file, number it sequentially and set its status
+(`Proposed`, `Accepted`, `Superseded by NNNN`).
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-name-tracelens.md) | Name the project tracelens | Accepted |
+| [0002](0002-lean-1.0-scope.md) | Lean development-time scope for 1.0 | Accepted |
+| [0003](0003-mit-license.md) | MIT license | Accepted |
+| [0004](0004-pub-workspace-no-melos.md) | Pub workspace, official create CLIs, no Melos | Accepted |
+| [0005](0005-m0-findings.md) | M0 feasibility findings | Accepted |
+| [0006](0006-m1-implementation.md) | M1 implementation decisions and evidence | Proposed |

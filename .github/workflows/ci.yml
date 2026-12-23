@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Format, analyze, test (${{ matrix.resolution }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # "latest" resolves newest allowed versions; "lowest" checks declared minimums.
+        resolution: [latest, lowest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Skip until the workspace exists
+        id: ws
+        run: |
+          if [ -f pubspec.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Resolve dependencies
+        if: steps.ws.outputs.present == 'true'
+        run: |
+          if [ "${{ matrix.resolution }}" = "lowest" ]; then
+            flutter pub downgrade
+          else
+            flutter pub get
+          fi
+
+      - name: Format
+        if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        if: steps.ws.outputs.present == 'true'
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        if: steps.ws.outputs.present == 'true'
+        run: |
+          for dir in packages/*/ examples/*/; do
+            [ -d "$dir/test" ] || continue
+            echo "::group::$dir"
+            if grep -q "sdk: flutter" "$dir/pubspec.yaml"; then
+              (cd "$dir" && flutter test)
+            else
+              (cd "$dir" && dart test)
+            fi
+            echo "::endgroup::"
+          done
+
+      - name: Clean consumer (pure Dart, outside the workspace, JIT + web + AOT)
+        if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'
+        run: DART_SDK_BIN="$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" tool/clean_consumer.sh

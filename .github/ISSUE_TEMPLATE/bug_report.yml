@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in tracelens behaves incorrectly
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report data leaks here.** Use private vulnerability reporting (see SECURITY.md).
+        Use synthetic data only in reproductions.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Code or steps, using synthetic data.
+    validations:
+      required: true
+  - type: dropdown
+    id: driver
+    attributes:
+      label: Driver
+      options: [Drift, sqflite, sqflite_common_ffi, Not database-related]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: tracelens, Dart, Flutter, driver package
+      placeholder: "tracelens 0.1.0, Dart 3.14.3, Flutter 3.50.3, drift 2.x"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and build mode
+      placeholder: "Android 15 physical device, profile"

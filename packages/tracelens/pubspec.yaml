@@ -1,0 +1,18 @@
+name: tracelens
+description: >-
+  Core of tracelens: trace and span API, bounded capture, session export and the DevTools bridge for Dart and Flutter profiling.
+version: 0.1.0-dev.1
+repository: https://github.com/mixin27/tracelens/tree/main/packages/tracelens
+issue_tracker: https://github.com/mixin27/tracelens/issues
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+# Add regular dependencies here.
+dependencies:
+  meta: ^1.19.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
