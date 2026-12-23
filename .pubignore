@@ -1,0 +1,20 @@
+# `dart pub publish` reads this file instead of .gitignore in this directory.
+# It mirrors .gitignore, except that the generated DevTools extension build
+# (packages/tracelens/extension/devtools/build) is kept out of git but must
+# be published.
+.dart_tool/
+.packages
+build/
+!packages/tracelens/extension/devtools/build/
+!packages/tracelens/extension/devtools/build/**
+pubspec_overrides.yaml
+*.iml
+.idea/
+.vscode/
+.DS_Store
+**/ios/Flutter/ephemeral/
+**/android/.gradle/
+**/android/local.properties
+*.tracelens.json
+!**/test/fixtures/**/*.tracelens.json
+benchmarks/results/

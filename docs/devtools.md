@@ -7,15 +7,39 @@ and there is no single opaque "performance score".
 ## Packaging
 
 - Source lives in `tools/devtools_extension` (a Flutter web app built with
-  `devtools_extensions`).
-- The validated web build ships inside the core package at
-  `packages/tracelens/extension/devtools/build`, with `config.yaml` next to the
-  `build` directory. There is **one tab**, no matter how many adapters are
-  installed.
-- Discovery is tested with several adapters installed and with core as a
-  direct dependency.
+  `devtools_extensions` 0.6, created with `flutter create --platforms=web`).
+- `tool/build_devtools_extension.sh` builds it into
+  `packages/tracelens/extension/devtools/build` and runs
+  `devtools_extensions validate`. `config.yaml` sits next to `build`
+  (`requiresConnection: false`, so imports work offline). There is **one
+  tab**, no matter how many adapters are installed.
+- The build (~44 MB, about 15 MB compressed, mostly CanvasKit) is generated:
+  it is ignored by git and included in the published core package through
+  the root `.pubignore`. CI builds and validates it on every run.
+- Discovery was checked live with Drift and tracelens adapters installed
+  (DevTools lists `package:tracelens` next to Drift's own extension).
+
+## Live protocol (VM bridge, protocol 2)
+
+| Method | Returns |
+|---|---|
+| `ext.tracelens.hello` | Protocol range, tool version, sessions in the isolate |
+| `ext.tracelens.read` | Up to 200 events / 128 KiB after `afterSeq`, `more`, `gap`, `generation` |
+| `ext.tracelens.state` | The session in `.tracelens.json` form **without events**, plus `firstSeq`/`lastSeq`/`generation` |
+| `ext.tracelens.summary` | Summary rows and dictionaries (used by tools that do not need events) |
+
+The panel polls every second: new events by `afterSeq`, then `state`. It
+assembles the document and validates it with `SessionSnapshot.fromJson`,
+the same path as an imported file, so live and imported views cannot
+diverge. It keeps at most 20,000 events and counts what it dropped, and it
+reports events the app evicted before they were read. A changed
+`generation` (`clear()`/`stop()`) restarts the mirror.
 
 ## 1.0 views
+
+Status after M3: Queries, Query detail, Timeline and Import are implemented.
+Findings arrive with the rules in M4.
+
 
 | View | Workflow |
 |---|---|

@@ -5,6 +5,7 @@
 library;
 
 export 'src/aggregate.dart' show Aggregate, histogramBoundsUs;
+export 'src/format.dart' show formatDuration, formatBucket;
 export 'src/event.dart' show TraceEvent, AttrValue;
 export 'src/outcome.dart' show Outcome;
 export 'src/session.dart'

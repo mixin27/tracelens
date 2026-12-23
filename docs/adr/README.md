@@ -12,4 +12,5 @@ Copy an existing file, number it sequentially and set its status
 | [0004](0004-pub-workspace-no-melos.md) | Pub workspace, official create CLIs, no Melos | Accepted |
 | [0005](0005-m0-findings.md) | M0 feasibility findings | Accepted |
 | [0006](0006-m1-implementation.md) | M1 implementation decisions and evidence | Accepted |
-| [0007](0007-m2-implementation.md) | M2: sqflite adapter, watch streams, isolate context | Proposed |
+| [0007](0007-m2-implementation.md) | M2: sqflite adapter, watch streams, isolate context | Accepted |
+| [0008](0008-m3-devtools-extension.md) | M3: DevTools extension | Proposed |

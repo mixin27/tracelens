@@ -54,7 +54,7 @@ jobs:
       - name: Test
         if: steps.ws.outputs.present == 'true'
         run: |
-          for dir in packages/*/ examples/*/; do
+          for dir in packages/*/ tools/*/ examples/*/; do
             [ -d "$dir/test" ] || continue
             echo "::group::$dir"
             if grep -q "sdk: flutter" "$dir/pubspec.yaml"; then
@@ -64,6 +64,10 @@ jobs:
             fi
             echo "::endgroup::"
           done
+
+      - name: Build and validate the DevTools extension
+        if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'
+        run: tool/build_devtools_extension.sh
 
       - name: Clean consumer (pure Dart, outside the workspace, JIT + web + AOT)
         if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'

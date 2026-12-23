@@ -8,7 +8,7 @@ import 'lens.dart';
 import 'summary.dart';
 
 /// Protocol version range served by `ext.tracelens.*`.
-const int vmProtocolVersion = 1;
+const int vmProtocolVersion = 2;
 
 /// Hard limits for one `ext.tracelens.read` response.
 const int maxPageEvents = 200;
@@ -35,6 +35,7 @@ abstract final class VmBridge {
       developer.registerExtension('ext.tracelens.hello', _hello);
       developer.registerExtension('ext.tracelens.read', _read);
       developer.registerExtension('ext.tracelens.summary', _summary);
+      developer.registerExtension('ext.tracelens.state', _state);
     } on ArgumentError {
       // Already registered by an earlier copy of this library in the isolate.
     }
@@ -78,6 +79,14 @@ abstract final class VmBridge {
     final after = int.tryParse(params['afterSeq'] ?? '') ?? 0;
     final limit = int.tryParse(params['limit'] ?? '') ?? maxPageEvents;
     return _ok(read(lens, afterSeq: after, limit: limit));
+  }
+
+  static Future<developer.ServiceExtensionResponse> _state(
+    String method,
+    Map<String, String> params,
+  ) async {
+    final lens = _find(params);
+    return lens == null ? _missing() : _ok(state(lens));
   }
 
   static Future<developer.ServiceExtensionResponse> _summary(
@@ -138,6 +147,19 @@ abstract final class VmBridge {
       'gap': first != null && first > afterSeq + 1,
     };
   }
+
+  /// Body of `ext.tracelens.state` (protocol 2): the session in the
+  /// `.tracelens.json` format without events, plus `firstSeq`/`lastSeq`.
+  /// Readers fetch events with `ext.tracelens.read` and validate the
+  /// assembled document with `SessionSnapshot.fromJson`, exactly like an
+  /// imported file. Size is bounded by `maxGroups` and the dictionary limits.
+  @visibleForTesting
+  static Map<String, Object?> state(TraceLens lens) => {
+    ...lens.snapshot(includeEvents: false).toJson(),
+    'generation': lens.generation,
+    'firstSeq': lens.firstSeq,
+    'lastSeq': lens.lastSeq,
+  };
 
   /// Body of `ext.tracelens.summary`.
   @visibleForTesting

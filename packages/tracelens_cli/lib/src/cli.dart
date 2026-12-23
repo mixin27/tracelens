@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:args/args.dart';
 import 'package:tracelens/session.dart';
 
-import 'format.dart';
-
 /// Process exit codes.
 abstract final class ExitCodes {
   /// Valid input / command succeeded.

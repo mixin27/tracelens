@@ -456,7 +456,10 @@ final class TraceLens {
   }
 
   /// A privacy-safe copy of everything captured so far.
-  SessionSnapshot snapshot() {
+  ///
+  /// With [includeEvents] false the snapshot has no events (header,
+  /// aggregates, dictionaries and completeness only).
+  SessionSnapshot snapshot({bool includeEvents = true}) {
     if (!_enabled && _generation == 0) {
       return SessionSnapshot(
         session: 'off',
@@ -476,7 +479,7 @@ final class TraceLens {
       clockDomain: 'stopwatch:$_session',
       toolVersion: tracelensVersion,
       mode: 'local',
-      events: _buffer.toList(),
+      events: includeEvents ? _buffer.toList() : const [],
       aggregates: _aggregates.values.toList(),
       dictionaries: {
         for (final e in _dictionaries.entries) e.key: Map.of(e.value),
