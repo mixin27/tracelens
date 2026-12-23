@@ -89,8 +89,41 @@ class QueryDetailView extends StatelessWidget {
           'p50 and p95 are histogram buckets (upper bounds), not exact values.',
           style: small,
         ),
+        if (detail.findings.isNotEmpty) ...[
+          section('Findings'),
+          for (final f in detail.findings)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                '${f.rule} ${f.title} · ${f.severity.name} · '
+                'confidence ${f.confidence.name}'
+                '${f.parentName == null ? '' : ' · ${f.parentName}'}',
+                style: small,
+              ),
+            ),
+        ],
         section('Timing boundary'),
         Text(detail.timingBoundary, style: small),
+        if (detail.plan case final plan?) ...[
+          section('Query plan'),
+          Text(planProvenance(plan), style: small),
+          const SizedBox(height: 4),
+          Container(
+            key: const Key('query-plan'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(8),
+            color: theme.colorScheme.surfaceContainerHighest,
+            child: SelectableText(
+              plan.toText(),
+              style: small?.copyWith(fontFamily: 'monospace'),
+            ),
+          ),
+          if (!plan.fullyParsed)
+            Text(
+              'Some nodes were not recognized; plan rules are skipped.',
+              style: small,
+            ),
+        ],
         section('Distribution'),
         if (detail.distribution.isEmpty)
           Text('No calls yet.', style: small)
@@ -141,7 +174,7 @@ class QueryDetailView extends StatelessWidget {
               title: Text('${t.parentName} (${t.parent})'),
               subtitle: Text(
                 '${t.calls} retained call(s) under this parent'
-                '${t.calls >= 5 ? ': repeated, possible N+1' : ''}',
+                '${detail.findings.any((f) => f.rule == 'Q02' && f.parentName == t.parentName) ? ': possible N+1 (Q02)' : ''}',
               ),
               trailing: TextButton(
                 onPressed: () => onOpenTrace(t.parent),

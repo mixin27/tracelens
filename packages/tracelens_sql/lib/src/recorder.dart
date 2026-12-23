@@ -35,6 +35,16 @@ final Expando<Map<String, Map<String, int>>> _openTransactions = Expando();
 ///
 /// SQL is sanitized immediately and only the shape ID is kept. Bind values,
 /// rows and error messages are never passed to the lens.
+/// Runs [op] so that tracelens adapters on [lens] do not record it (they see
+/// it as nested). Package-internal: used by the plan probe.
+Future<T> runUnrecorded<T>(TraceLens lens, Future<T> Function() op) =>
+    runZoned(op, zoneValues: {_adapterZoneKey: lens});
+
+/// Whether the current zone is inside an operation an adapter on [lens] is
+/// recording (for example a transaction callback). Package-internal.
+bool insideRecordedOperation(TraceLens lens) =>
+    Zone.current[_adapterZoneKey] == lens;
+
 final class SqlRecorder {
   /// Creates a recorder. [adapter] and [database] must be code constants such
   /// as `drift` and `main` (never a file path).

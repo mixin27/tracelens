@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tracelens/tracelens.dart';
 import 'package:tracelens_cli/tracelens_cli.dart';
+import 'package:tracelens_sql/tracelens_sql.dart';
 import 'package:tracelens_devtools/src/data/controller.dart';
 import 'package:tracelens_devtools/src/data/live_client.dart';
 import 'package:tracelens_devtools/src/model/view_model.dart';
@@ -215,5 +216,33 @@ void main() {
             '${r.summary.maxUs}',
     ];
     expect(panelRows, cliRows);
+  });
+
+  test('panel findings equal `tracelens findings --format json`', () async {
+    final lens = testLens();
+    await feedWorkload(lens, plan: true);
+    final text = jsonEncode(lens.snapshot().toJson());
+    final c = PanelController();
+    addTearDown(c.dispose);
+    expect(c.importBytes('f.json', utf8.encode(text)), isTrue);
+
+    final dir = await Directory.systemTemp.createTemp('tracelens_panel');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/f.tracelens.json')..writeAsStringSync(text);
+    final out = StringBuffer();
+    expect(
+      await runCli(
+        ['findings', '--format', 'json', file.path],
+        out: out,
+        err: StringBuffer(),
+      ),
+      0,
+    );
+    final panel = analyzeSql(c.summary!.snapshot).toJson();
+    expect(jsonDecode(out.toString()), jsonDecode(jsonEncode(panel)));
+    final rules = [
+      for (final f in panel['findings']! as List) (f as Map)['rule'],
+    ];
+    expect(rules, containsAll(['Q02', 'Q04']));
   });
 }

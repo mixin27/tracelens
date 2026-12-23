@@ -13,3 +13,25 @@ export 'src/recorder.dart'
         sqlShapeDictionary;
 export 'src/sanitizer.dart'
     show SqlSanitizer, SqlShape, SqlOperation, normalizerVersion;
+export 'src/plan.dart'
+    show
+        QueryPlan,
+        PlanNode,
+        PlanOp,
+        PlanSource,
+        plansIn,
+        sanitizePlanDetail,
+        sqlPlanDictionary,
+        planEncodingVersion,
+        maxPlanNodes;
+export 'src/probe.dart' show PlanProbe, PlanCaptureStatus, ExplainRunner;
+export 'src/rules.dart'
+    show
+        analyzeSql,
+        SqlAnalysis,
+        Finding,
+        RuleConfig,
+        RuleSkip,
+        Severity,
+        Confidence,
+        sqlRulesVersion;

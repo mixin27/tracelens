@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:tracelens/session.dart';
+import 'package:tracelens_sql/tracelens_sql.dart';
 
 /// Process exit codes.
 abstract final class ExitCodes {
@@ -37,6 +38,17 @@ ArgParser _parser() {
       help: 'Output format.',
     )
     ..addOption('top', defaultsTo: '15', help: 'Rows to show (text format).');
+  parser.addCommand('findings')
+    ..addOption(
+      'format',
+      allowed: ['text', 'json'],
+      defaultsTo: 'text',
+      help: 'Output format.',
+    )
+    ..addOption(
+      'config',
+      help: 'JSON file with rule thresholds (see docs/rules.md).',
+    );
   return parser;
 }
 
@@ -47,6 +59,7 @@ tracelens $_version: validate and summarize exported tracelens sessions.
 Usage:
   tracelens validate <session.tracelens.json>
   tracelens report <session.tracelens.json> [--format text|json] [--top N]
+  tracelens findings <session.tracelens.json> [--format text|json] [--config rules.json]
 
 ${p.usage}
 
@@ -81,6 +94,13 @@ Future<int> runCli(
     return ExitCodes.invalid;
   }
 
+  var config = const RuleConfig();
+  if (cmd.name == 'findings' && cmd.option('config') != null) {
+    final c = await _loadConfig(cmd.option('config')!, err);
+    if (c == null) return ExitCodes.invalid;
+    config = c;
+  }
+
   final loaded = await _load(cmd.rest.single, err);
   if (loaded.code != null) return loaded.code!;
   final snapshot = loaded.snapshot!;
@@ -105,8 +125,83 @@ Future<int> runCli(
         _writeText(summary, out, top: top);
       }
       return ExitCodes.ok;
+    case 'findings':
+      final analysis = analyzeSql(snapshot, config: config);
+      if (cmd.option('format') == 'json') {
+        out.writeln(
+          const JsonEncoder.withIndent('  ').convert(analysis.toJson()),
+        );
+      } else {
+        _writeFindings(analysis, snapshot, out);
+      }
+      return ExitCodes.ok;
   }
   return ExitCodes.invalid;
+}
+
+Future<RuleConfig?> _loadConfig(String path, StringSink err) async {
+  final file = File(path);
+  if (!file.existsSync() || file.lengthSync() > 1024 * 1024) {
+    err.writeln('Rule config not found or too large: $path');
+    return null;
+  }
+  final problems = <String>[];
+  try {
+    final config = RuleConfig.fromJson(
+      jsonDecode(await file.readAsString()),
+      problems,
+    );
+    if (problems.isEmpty) return config;
+  } on FormatException catch (e) {
+    problems.add('not valid JSON: ${e.message}');
+  }
+  err.writeln('Invalid rule config:');
+  for (final p in problems) {
+    err.writeln('  $p');
+  }
+  return null;
+}
+
+void _writeFindings(SqlAnalysis a, SessionSnapshot s, StringSink out) {
+  out.writeln(
+    'tracelens findings · session ${s.session} · rules v$sqlRulesVersion',
+  );
+  if (!s.completeness.isComplete) {
+    out.writeln('Data: INCOMPLETE (see `tracelens report`)');
+  }
+  if (a.findings.isEmpty) {
+    out.writeln('No findings.');
+  }
+  for (final f in a.findings) {
+    out
+      ..writeln()
+      ..writeln(
+        '${f.rule} ${f.title} · severity ${f.severity.name} · '
+        'confidence ${f.confidence.name}',
+      )
+      ..writeln(
+        '  ${f.label.length > 100 ? '${f.label.substring(0, 99)}…' : f.label}',
+      )
+      ..writeln('  ${f.summary}');
+    if (f.evidenceTotal > 0) {
+      final more = f.evidenceTotal > f.evidence.length
+          ? ' (+${f.evidenceTotal - f.evidence.length} more)'
+          : '';
+      out.writeln('  Evidence: events ${f.evidence.join(', ')}$more');
+    }
+    for (final l in f.limitations) {
+      out.writeln('  Limitation: $l');
+    }
+    out
+      ..writeln('  Try: ${f.experiment}')
+      ..writeln('  Recheck: ${f.recheck}');
+  }
+  if (a.skipped.isNotEmpty) {
+    out.writeln();
+    for (final k in a.skipped) {
+      out.writeln('Skipped ${k.rule}: ${k.reason}');
+    }
+  }
 }
 
 final class _Loaded {

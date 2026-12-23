@@ -13,4 +13,5 @@ Copy an existing file, number it sequentially and set its status
 | [0005](0005-m0-findings.md) | M0 feasibility findings | Accepted |
 | [0006](0006-m1-implementation.md) | M1 implementation decisions and evidence | Accepted |
 | [0007](0007-m2-implementation.md) | M2: sqflite adapter, watch streams, isolate context | Accepted |
-| [0008](0008-m3-devtools-extension.md) | M3: DevTools extension | Proposed |
+| [0008](0008-m3-devtools-extension.md) | M3: DevTools extension | Accepted |
+| [0009](0009-m4-rules-and-plans.md) | M4: rules Q01–Q04 and plan probe | Proposed |

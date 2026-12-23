@@ -10,7 +10,7 @@ ends with a reviewable change, a runnable example, tests and an evidence entry.
 | **M1 Skeleton + first trace** | Workspace; core (trace/span API, zone context, ring buffer, export); `tracelens_sql` sanitizer v1; Drift adapter; CLI `validate`/`report`; Dart example without Flutter | CI green; privacy canaries pass; release guard tested | Done ([ADR 0006](adr/0006-m1-implementation.md)); physical devices pending |
 | **M2 sqflite + coverage** | sqflite adapter (transactions, batches, cursors); Drift watch-stream observer; isolate context tokens | Driver parity tests: same results, errors and rollbacks with and without adapter | Done locally on Dart VM ([ADR 0007](adr/0007-m2-implementation.md)); mobile `sqflite` on device and `drift_sqflite` app pending |
 | **M3 DevTools** | Queries table, query detail, simple timeline, file import | Live on Android/iOS (debug and profile) and Dart VM; import matches CLI output | Dart VM live check and import/CLI parity done ([ADR 0008](adr/0008-m3-devtools-extension.md)); Android/iOS live pending |
-| **M4 Rules + plans** | App-owned plan probe; rules Q01–Q04; issue-feed fixture | CLI and panel produce identical findings on fixtures | Not started |
+| **M4 Rules + plans** | App-owned plan probe; rules Q01–Q04; issue-feed fixture | CLI and panel produce identical findings on fixtures | Done on the issue-feed fixture and rule fixtures ([ADR 0009](adr/0009-m4-rules-and-plans.md)) |
 | **M5 1.0 hardening** | Overhead benchmarks (target ≤5% median slowdown with local capture), 100k-event / 30-minute soak, docs, `dart pub publish --dry-run` | Every gate has evidence. Publishing is a separate maintainer action | Not started |
 
 ## After 1.0

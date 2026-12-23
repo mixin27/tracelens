@@ -344,4 +344,38 @@ void main() {
     expect(await db.getVersion(), 2);
     await db.close();
   });
+
+  test('plan probe captures a plan on the traced database', () async {
+    final lens = _lens();
+    final db = TraceLensSqflite.wrapDatabase(
+      await factory.openDatabase(inMemoryDatabasePath),
+      lens,
+    );
+    await db.execute(
+      'CREATE TABLE issue_label(issue_id INTEGER NOT NULL, name TEXT NOT NULL)',
+    );
+    const sql = 'SELECT name FROM issue_label WHERE issue_id = ?';
+    final probe = PlanProbe(lens, explain: sqfliteExplain(db))
+      ..register('labels.by_issue', sql);
+    await db.rawQuery(sql, [7]);
+    final before = lens.snapshot().events.length;
+    expect(
+      await probe.capture('labels.by_issue', [7]),
+      PlanCaptureStatus.captured,
+    );
+    await db.close();
+    final snap = lens.snapshot();
+    // Only the close event was added; the EXPLAIN was not recorded.
+    expect(
+      snap.events.skip(before).where((e) => e.kind == dbCallKind),
+      isEmpty,
+    );
+    final shape = snap.events
+        .lastWhere((e) => e.kind == dbCallKind)
+        .attrs['shape'];
+    expect(
+      plansIn(snap.dictionaries)[shape]!.fullScans.single.table,
+      'issue_label',
+    );
+  });
 }

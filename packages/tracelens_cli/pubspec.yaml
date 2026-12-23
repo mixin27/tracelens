@@ -15,6 +15,7 @@ executables:
 dependencies:
   args: ^2.7.0
   tracelens: ^0.1.0-dev.1
+  tracelens_sql: ^0.1.0-dev.1
 
 dev_dependencies:
   lints: ^6.0.0

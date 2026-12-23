@@ -6,13 +6,16 @@ depends on a tracelens adapter gets the tab. It is not published on its own.
 
 ## What it shows
 
+- **Findings.** Rules Q01–Q04 (see `docs/rules.md`), ranked by severity,
+  with evidence, limitations, an experiment and a recheck. "Open query" and
+  "Timeline" jump to the shape or the parent span.
 - **Queries.** Grouped shapes (all observed calls, including evicted ones,
   computed with the same `SessionSummary` as `tracelens_cli report`) or
   individual retained calls. Sort, filter, select with the arrow keys.
 - **Query detail.** Sanitized shape, numbers, p50/p95 as histogram buckets,
   timing boundary, distribution (with a text equivalent), the parents that
   ran it (repeated calls are flagged as a possible N+1), retained calls, and
-  why a field is unavailable.
+  the captured plan with its provenance, and why a field is unavailable.
 - **Timeline.** Traces, longest first. App, db and stream lanes on one clock,
   with wall time, db-in-flight time, summed db time and time with no db call
   in flight. There is a text view as well.

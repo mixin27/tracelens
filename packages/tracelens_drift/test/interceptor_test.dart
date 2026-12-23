@@ -224,4 +224,36 @@ void main() {
     expect(result['count'], 120);
     expect(lens.snapshot().events, isEmpty);
   });
+
+  test('plan probe captures a plan without recording the EXPLAIN', () async {
+    final lens = _lens();
+    final db = TestDb(
+      NativeDatabase.memory().interceptWith(TraceLensDriftInterceptor(lens)),
+    );
+    await db.customStatement(
+      'CREATE TABLE issue(id INTEGER PRIMARY KEY, team INTEGER NOT NULL, '
+      'updated INTEGER NOT NULL)',
+    );
+    const sql = 'SELECT id FROM issue WHERE team = ? ORDER BY updated';
+    final probe = PlanProbe(lens, explain: driftExplain(db))
+      ..register('issues.by_team', sql);
+    await db.customSelect(sql, variables: [Variable(canary)]).get();
+    final calls = lens.snapshot().events.where((e) => e.kind == dbCallKind);
+    expect(
+      await probe.capture('issues.by_team', [canary]),
+      PlanCaptureStatus.captured,
+    );
+    await db.close();
+
+    final snap = lens.snapshot();
+    expect(
+      snap.events.where((e) => e.kind == dbCallKind),
+      hasLength(calls.length),
+    );
+    final plan = plansIn(snap.dictionaries)[calls.last.attrs['shape']]!;
+    expect(plan.fullyParsed, isTrue);
+    expect(plan.fullScans.single.table, 'issue');
+    expect(plan.tempBTrees, hasLength(1));
+    expect(jsonEncode(snap.toJson()), isNot(contains(canary)));
+  });
 }

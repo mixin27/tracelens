@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tracelens/session.dart';
+import 'package:tracelens_sql/tracelens_sql.dart';
 
 import '../model/view_model.dart';
 import 'detail_view.dart';
@@ -13,10 +14,19 @@ class QueriesView extends StatefulWidget {
     super.key,
     required this.summary,
     required this.onOpenTrace,
+    this.analysis,
+    this.focus,
   });
 
   /// Data on screen.
   final SessionSummary summary;
+
+  /// Rule findings shown in the detail.
+  final SqlAnalysis? analysis;
+
+  /// A shape to select (`(kind, group)`), e.g. from the Findings tab. A new
+  /// record instance re-applies the selection.
+  final (String, String)? focus;
 
   /// Opens a trace (or parent span's trace) in the timeline.
   final ValueChanged<String> onOpenTrace;
@@ -37,6 +47,33 @@ class _QueriesViewState extends State<QueriesView> {
   // Selected group as (kind, group); selected call by seq.
   (String, String)? _group;
   int? _seq;
+
+  @override
+  void didUpdateWidget(QueriesView old) {
+    super.didUpdateWidget(old);
+    final f = widget.focus;
+    if (f != null && !identical(f, old.focus)) {
+      _mode = _Mode.grouped;
+      _search = '';
+      _searchText.clear();
+      _group = f;
+      _seq = null;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _group = widget.focus;
+  }
+
+  @override
+  void dispose() {
+    _searchText.dispose();
+    super.dispose();
+  }
+
+  final TextEditingController _searchText = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +125,7 @@ class _QueriesViewState extends State<QueriesView> {
                 width: 280,
                 child: TextField(
                   key: const Key('query-search'),
+                  controller: _searchText,
                   decoration: const InputDecoration(
                     isDense: true,
                     prefixIcon: Icon(Icons.search, size: 18),
@@ -121,6 +159,7 @@ class _QueriesViewState extends State<QueriesView> {
                         widget.summary,
                         detailKey!.$1,
                         detailKey.$2,
+                        analysis: widget.analysis,
                       ),
                       onOpenTrace: _openTraceOf,
                       onClose: () => setState(() {

@@ -22,6 +22,9 @@ const String appSpanKind = 'app.span';
 /// Group key used once a lens has reached [LocalConfig.maxGroups].
 const String overflowGroup = '__overflow__';
 
+/// Longest value accepted by [TraceLens.annotate] (the import limit).
+const int maxKeyedTextLength = 4096;
+
 /// Limits and options for local capture. Defaults follow docs/architecture.md.
 final class LocalConfig {
   /// Creates a configuration.
@@ -453,6 +456,42 @@ final class TraceLens {
     ids[text] = id;
     _dictionaries.putIfAbsent(dictionary, () => {})[id] = text;
     return id;
+  }
+
+  /// Microseconds since the session started, on the clock events use; 0 when
+  /// capture is off.
+  int get elapsedUs => _enabled ? _clock.elapsedMicroseconds : 0;
+
+  /// Stores [text] under [key] in a keyed-data dictionary, replacing any
+  /// previous value. Returns whether it was stored.
+  ///
+  /// Keyed-data dictionary names start with `#` (for example `#sql.plan`) so
+  /// that tools never use their values as labels. [key] must be a safe label
+  /// and [text] at most [maxKeyedTextLength] characters. Callers are
+  /// responsible for sanitizing [text], as for attributes. Entries count
+  /// toward `maxDictionaryEntries`; refusals are counted as dictionary
+  /// overflow.
+  bool annotate(String dictionary, String key, String text) {
+    if (!_enabled) return false;
+    if (!dictionary.startsWith('#')) {
+      throw ArgumentError.value(dictionary, 'dictionary', 'must start with #');
+    }
+    if (!isSafeLabel(key)) {
+      _invalidLabels++;
+      return false;
+    }
+    if (text.length > maxKeyedTextLength) {
+      _truncated++;
+      return false;
+    }
+    final entries = _dictionaries.putIfAbsent(dictionary, () => {});
+    if (!entries.containsKey(key) &&
+        entries.length >= _config.maxDictionaryEntries) {
+      _dictionaryOverflow++;
+      return false;
+    }
+    entries[key] = text;
+    return true;
   }
 
   /// A privacy-safe copy of everything captured so far.
