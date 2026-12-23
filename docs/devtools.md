@@ -37,8 +37,9 @@ reports events the app evicted before they were read. A changed
 
 ## 1.0 views
 
-Status after M3: Queries, Query detail, Timeline and Import are implemented.
-Findings arrive with the rules in M4.
+Status after M4: Findings, Queries, Query detail (with captured plans),
+Timeline and Import are implemented. Findings come from the same `analyzeSql`
+as `tracelens findings`.
 
 
 | View | Workflow |

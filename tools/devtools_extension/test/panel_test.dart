@@ -15,6 +15,7 @@ Future<void> pumpPanel(
   PanelController c, {
   FilePicker? pick,
   ThemeMode mode = ThemeMode.light,
+  String tab = 'Queries',
 }) async {
   tester.view.physicalSize = const Size(1400, 900);
   tester.view.devicePixelRatio = 1;
@@ -30,6 +31,11 @@ Future<void> pumpPanel(
     ),
   );
   await tester.pumpAndSettle();
+  final tabFinder = find.widgetWithText(Tab, tab);
+  if (tabFinder.evaluate().isNotEmpty) {
+    await tester.tap(tabFinder);
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<PanelController> importedController() async {
@@ -90,10 +96,11 @@ void main() {
     await tester.tap(find.text(labelShape));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('query-detail')), findsOneWidget);
-    expect(find.textContaining('possible N+1'), findsOneWidget);
+    expect(find.textContaining('possible N+1 (Q02)'), findsOneWidget);
+    expect(find.textContaining('Q02 Possible N+1'), findsOneWidget);
     expect(find.textContaining('calling isolate'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.textContaining('M4', findRichText: true),
+      find.textContaining('PlanProbe', findRichText: true),
       200,
       scrollable: find
           .descendant(
@@ -202,5 +209,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Live'), findsOneWidget);
     expect(find.textContaining('8 events retained'), findsOneWidget);
+  });
+
+  testWidgets('findings tab ranks findings and opens the query with its plan', (
+    tester,
+  ) async {
+    final lens = testLens();
+    await feedWorkload(lens, plan: true);
+    final c = PanelController();
+    addTearDown(c.dispose);
+    c.importBytes('f.json', utf8.encode(jsonEncode(lens.snapshot().toJson())));
+    await pumpPanel(tester, c, tab: 'none');
+
+    expect(find.textContaining('Findings ('), findsOneWidget);
+    expect(find.byKey(const Key('findings-list')), findsOneWidget);
+    expect(find.text('Possible N+1 · feed.load'), findsOneWidget);
+    // The top finding is selected and explained.
+    final detail = find.byKey(const Key('finding-detail'));
+    expect(detail, findsOneWidget);
+    expect(
+      find.descendant(of: detail, matching: find.textContaining('Limitations')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Table scan in plan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('full scan of label'), findsWidgets);
+
+    await tester.tap(find.text('Open query'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('query-detail')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('query-plan')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('query-detail')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.textContaining('PlanProbe "labels.by_issue"'), findsOneWidget);
+    expect(find.text('SCAN label'), findsOneWidget);
   });
 }

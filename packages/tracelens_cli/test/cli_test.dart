@@ -95,4 +95,60 @@ void main() {
     expect(formatDuration(12345), '12.3ms');
     expect(formatDuration(2500000), '2.50s');
   });
+
+  String writeNPlusOne() {
+    final lens = TraceLens.localForTesting(
+      config: const LocalConfig(exposeVmService: false),
+      productBuild: false,
+    );
+    final q = lens.intern(
+      'sql.shape',
+      'SELECT name FROM l WHERE id = ?',
+      prefix: 'q',
+    );
+    final parent = lens.begin('app.span', name: 'feed.labels');
+    for (var i = 0; i < 12; i++) {
+      lens.end(
+        lens.begin(
+          'db.call',
+          group: q,
+          parent: parent,
+          attrs: {'operation': 'select', 'shape': q!},
+        ),
+      );
+    }
+    lens.end(parent);
+    final f = File('${dir.path}/n1.tracelens.json')
+      ..writeAsStringSync(jsonEncode(lens.snapshot().toJson()));
+    return f.path;
+  }
+
+  test('findings reports rules in text and json', () async {
+    final path = writeNPlusOne();
+    final (code, out, _) = await run(['findings', path]);
+    expect(code, ExitCodes.ok);
+    expect(out, contains('Q02 Possible N+1'));
+    expect(out, contains('feed.labels'));
+    expect(out, contains('Skipped Q04'));
+
+    final (jcode, json, _) = await run(['findings', path, '--format', 'json']);
+    expect(jcode, ExitCodes.ok);
+    final decoded = jsonDecode(json) as Map<String, Object?>;
+    expect((decoded['findings']! as List).single, containsPair('rule', 'Q02'));
+  });
+
+  test('findings honors and validates a rule config', () async {
+    final path = writeNPlusOne();
+    final cfg = File('${dir.path}/rules.json')
+      ..writeAsStringSync('{"expectedLoops": ["feed.labels"]}');
+    final (code, out, _) = await run(['findings', path, '--config', cfg.path]);
+    expect(code, ExitCodes.ok);
+    expect(out, contains('No findings.'));
+
+    cfg.writeAsStringSync('{"minRepeats": -1, "typo": 1}');
+    final (bad, _, err) = await run(['findings', path, '--config', cfg.path]);
+    expect(bad, ExitCodes.invalid);
+    expect(err, contains(r'$.minRepeats'));
+    expect(err, contains(r'$.typo'));
+  });
 }

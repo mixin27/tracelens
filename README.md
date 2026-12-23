@@ -61,6 +61,7 @@ tracelens complements these tools and does not replace them.
 - [Privacy model](docs/privacy.md)
 - [Driver integration notes](docs/drivers.md)
 - [DevTools extension](docs/devtools.md)
+- [Rules and query plans](docs/rules.md)
 - [Roadmap](docs/roadmap.md)
 - [Architecture decision records](docs/adr/)
 

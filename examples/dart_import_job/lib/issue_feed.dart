@@ -4,6 +4,8 @@ library;
 
 import 'package:drift/drift.dart';
 import 'package:tracelens/tracelens.dart';
+import 'package:tracelens_drift/tracelens_drift.dart';
+import 'package:tracelens_sql/tracelens_sql.dart';
 
 /// Database without generated tables; the example uses custom SQL only.
 class IssueDb extends GeneratedDatabase {
@@ -41,6 +43,8 @@ const _nextPageSql =
     'WHERE team = 2 AND closed = 0 AND (updated, id) < (?, ?) '
     'ORDER BY updated DESC, id DESC LIMIT 50';
 
+const _labelsSql = 'SELECT name FROM issue_label WHERE issue_id = ?';
+
 /// Creates the schema and imports [count] issues plus two labels each.
 Future<void> importIssues(IssueDb db, {int count = 12000}) async {
   await db.customStatement(
@@ -72,12 +76,21 @@ Future<void> importIssues(IssueDb db, {int count = 12000}) async {
 }
 
 /// Runs the feed scenarios inside named traces and returns checked results.
+///
+/// Plans are captured by the app's own [PlanProbe] between scenarios, outside
+/// the timed traces.
 Future<FeedResult> runFeed(IssueDb db, TraceLens lens) async {
+  final probe = PlanProbe(lens, explain: driftExplain(db))
+    ..register('feed.first_page', _firstPageSql)
+    ..register('feed.next_page', _nextPageSql)
+    ..register('feed.labels', _labelsSql);
+
   // 1. First page without an index: SQLite scans and sorts.
   final firstRows = await lens.trace(
     'feed.first_page',
     () => db.customSelect(_firstPageSql).get(),
   );
+  await probe.capture('feed.first_page');
 
   // 2. N+1: one label query per row on the page.
   final labelsByIssue = await lens.trace('feed.labels.n_plus_one', () async {
@@ -85,15 +98,13 @@ Future<FeedResult> runFeed(IssueDb db, TraceLens lens) async {
     for (final r in firstRows) {
       final id = r.read<int>('id');
       final labels = await db
-          .customSelect(
-            'SELECT name FROM issue_label WHERE issue_id = ?',
-            variables: [Variable(id)],
-          )
+          .customSelect(_labelsSql, variables: [Variable(id)])
           .get();
       out[id] = [for (final l in labels) l.read<String>('name')];
     }
     return out;
   });
+  await probe.capture('feed.labels', [firstRows.first.read<int>('id')]);
 
   // 3. The fix for N+1: one grouped query.
   final grouped = await lens.trace('feed.labels.grouped', () async {
@@ -151,6 +162,8 @@ Future<FeedResult> runFeed(IssueDb db, TraceLens lens) async {
     }
     return (ids, count);
   });
+  // Negative control: the keyset page uses the new index.
+  await probe.capture('feed.next_page', [1175, 11754]);
 
   return FeedResult(firstPage, allIds, pages);
 }

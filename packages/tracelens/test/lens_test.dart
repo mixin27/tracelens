@@ -307,4 +307,30 @@ void main() {
       expect(a.errors, 1);
     });
   });
+
+  test('annotate stores keyed data that is never used as a label', () {
+    final lens = TraceLens.localForTesting(
+      config: const LocalConfig(maxDictionaryEntries: 2),
+      productBuild: false,
+    );
+    addTearDown(lens.dispose);
+    final id = lens.intern('sql.shape', 'SELECT ?', prefix: 'q')!;
+    // A plan stored before any label must not become the label.
+    expect(lens.annotate('#sql.plan', id, '{"v":1}'), isTrue);
+    expect(lens.annotate('#sql.plan', id, '{"v":2}'), isTrue); // replaces
+    lens.end(lens.begin('db.call', group: id));
+    final snap = lens.snapshot();
+    expect(snap.dictionaries['#sql.plan'], {id: '{"v":2}'});
+    expect(SessionSummary.of(snap).rows.single.label, 'SELECT ?');
+    expect(lens.annotate('#sql.plan', 'q9', 'x'), isTrue);
+    expect(lens.annotate('#sql.plan', 'q10', 'x'), isFalse); // full
+    expect(lens.annotate('#sql.plan', '/bad', 'x'), isFalse);
+    expect(lens.annotate('#sql.plan', 'q1', 'x' * 5000), isFalse);
+    expect(() => lens.annotate('sql.plan', 'q1', 'x'), throwsArgumentError);
+    final c = lens.completeness;
+    expect(c.dictionaryOverflow, 1);
+    expect(c.invalidLabels, 1);
+    expect(c.truncatedFields, 1);
+    expect(TraceLens.off().annotate('#x', 'k', 'v'), isFalse);
+  });
 }

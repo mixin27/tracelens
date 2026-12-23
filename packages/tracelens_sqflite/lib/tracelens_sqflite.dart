@@ -6,3 +6,4 @@
 library;
 
 export 'src/traced.dart' show TraceLensSqflite;
+export 'src/explain.dart' show sqfliteExplain;

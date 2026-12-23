@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tracelens/session.dart';
+import 'package:tracelens_sql/tracelens_sql.dart';
 
 import '../data/controller.dart';
 import '../platform/file_picker.dart';
+import 'findings_view.dart';
 import 'queries_view.dart';
 import 'timeline_view.dart';
 
@@ -28,8 +30,27 @@ class TracelensPanel extends StatefulWidget {
 
 class _TracelensPanelState extends State<TracelensPanel>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 2, vsync: this);
+  late final TabController _tabs = TabController(length: 3, vsync: this);
   String? _trace;
+  (String, String)? _focus;
+
+  // Findings are a pure function of the snapshot; recompute only when it
+  // changes (once per poll at most).
+  SessionSnapshot? _analyzed;
+  SqlAnalysis? _analysis;
+
+  SqlAnalysis _analyze(SessionSnapshot s) {
+    if (!identical(s, _analyzed)) {
+      _analyzed = s;
+      _analysis = analyzeSql(s);
+    }
+    return _analysis!;
+  }
+
+  void _openQuery(String group) {
+    setState(() => _focus = (dbCallKind, group));
+    _tabs.animateTo(1);
+  }
 
   @override
   void dispose() {
@@ -39,7 +60,7 @@ class _TracelensPanelState extends State<TracelensPanel>
 
   void _openTrace(String trace) {
     setState(() => _trace = trace);
-    _tabs.animateTo(1);
+    _tabs.animateTo(2);
   }
 
   Future<void> _import() async {
@@ -54,6 +75,7 @@ class _TracelensPanelState extends State<TracelensPanel>
       builder: (context, _) {
         final c = widget.controller;
         final summary = c.summary;
+        final analysis = summary == null ? null : _analyze(summary.snapshot);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -66,9 +88,13 @@ class _TracelensPanelState extends State<TracelensPanel>
                 controller: _tabs,
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                tabs: const [
-                  Tab(text: 'Queries'),
-                  Tab(text: 'Timeline'),
+                tabs: [
+                  Tab(
+                    key: const Key('tab-findings'),
+                    text: 'Findings (${analysis!.findings.length})',
+                  ),
+                  const Tab(text: 'Queries'),
+                  const Tab(text: 'Timeline'),
                 ],
               ),
               Expanded(
@@ -76,7 +102,18 @@ class _TracelensPanelState extends State<TracelensPanel>
                   controller: _tabs,
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    QueriesView(summary: summary, onOpenTrace: _openTrace),
+                    FindingsView(
+                      snapshot: summary.snapshot,
+                      analysis: analysis,
+                      onOpenQuery: _openQuery,
+                      onOpenTrace: _openTrace,
+                    ),
+                    QueriesView(
+                      summary: summary,
+                      analysis: analysis,
+                      focus: _focus,
+                      onOpenTrace: _openTrace,
+                    ),
                     TimelineView(
                       snapshot: summary.snapshot,
                       selected: _trace,

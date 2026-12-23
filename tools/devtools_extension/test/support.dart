@@ -49,7 +49,14 @@ ExtensionCall bridgeCall(TraceLens lens, {Map<String, Object?>? hello}) {
 }
 
 /// A small issue-feed-like workload: a feed trace with an N+1 loop.
-Future<void> feedWorkload(TraceLens lens, {int labels = 12}) async {
+///
+/// With [plan], a PlanProbe stores a scanning plan for the label query (the
+/// EXPLAIN rows are canned; no database is involved).
+Future<void> feedWorkload(
+  TraceLens lens, {
+  int labels = 12,
+  bool plan = false,
+}) async {
   final rec = SqlRecorder(lens, adapter: 'drift', database: 'main');
   await lens.trace('feed.load', () async {
     await rec.call(
@@ -66,4 +73,12 @@ Future<void> feedWorkload(TraceLens lens, {int labels = 12}) async {
       );
     }
   });
+  if (plan) {
+    final probe = PlanProbe(
+      lens,
+      sqliteVersion: '3.54.0',
+      explain: (_, _) async => const [(2, 0, 'SCAN label')],
+    )..register('labels.by_issue', 'SELECT name FROM label WHERE issue_id = ?');
+    await probe.capture('labels.by_issue', [1]);
+  }
 }

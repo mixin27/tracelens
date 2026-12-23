@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:tracelens/session.dart';
+import 'package:tracelens_sql/tracelens_sql.dart';
 
 /// Event kinds shown in the Queries view.
 bool isDbKind(String kind) => kind.startsWith('db.');
@@ -12,7 +13,8 @@ bool isDbKind(String kind) => kind.startsWith('db.');
 /// Human label for a group: its dictionary text (e.g. a SQL shape) or the ID.
 String labelFor(SessionSnapshot s, String? group) {
   if (group == null) return '-';
-  for (final dict in s.dictionaries.values) {
+  for (final MapEntry(key: name, value: dict) in s.dictionaries.entries) {
+    if (name.startsWith('#')) continue; // keyed data, not labels
     final text = dict[group];
     if (text != null) return text;
   }
@@ -167,11 +169,19 @@ final class QueryDetail {
     required this.traces,
     required this.timingBoundary,
     required this.unavailable,
+    required this.plan,
+    required this.findings,
   });
 
   /// Builds the detail for [group] of [kind].
-  factory QueryDetail.of(SessionSummary summary, String kind, String group) {
+  factory QueryDetail.of(
+    SessionSummary summary,
+    String kind,
+    String group, {
+    SqlAnalysis? analysis,
+  }) {
     final s = summary.snapshot;
+    final plan = plansIn(s.dictionaries)[group];
     final row = summary.rows.firstWhere(
       (r) => r.kind == kind && r.group == group,
     );
@@ -195,9 +205,10 @@ final class QueryDetail {
 
     final adapter = calls.isEmpty ? null : calls.last.attrs['adapter'];
     final unavailable = <String, String>{
-      'Query plan':
-          'Plans come from an app-registered probe (milestone M4). The panel '
-          'never sends SQL to the app.',
+      if (plan == null && kind == dbCallKind)
+        'Query plan':
+            'No plan captured. Register this query with PlanProbe in the app '
+            'and call capture(); the panel never sends SQL to the app.',
       if (calls.isEmpty)
         'Individual calls':
             'No call of this group is retained; the app evicted them. The '
@@ -218,8 +229,19 @@ final class QueryDetail {
       traces: traces,
       timingBoundary: timingBoundaryFor(adapter is String ? adapter : null),
       unavailable: unavailable,
+      plan: plan,
+      findings: [
+        for (final f in analysis?.findings ?? const <Finding>[])
+          if (f.group == group && kind == dbCallKind) f,
+      ],
     );
   }
+
+  /// Captured or supplied plan for this shape, if any.
+  final QueryPlan? plan;
+
+  /// Rule findings about this shape.
+  final List<Finding> findings;
 
   /// Aggregate numbers (all calls, including evicted ones).
   final SummaryRow row;
@@ -440,4 +462,19 @@ final class TimelineLayout {
 
   /// Trace wall time with no db call in flight (app work, waits, gaps).
   final int dbIdleUs;
+}
+
+/// Where a plan came from and how fresh it is, in one line.
+String planProvenance(QueryPlan plan) {
+  final parts = [
+    plan.source == PlanSource.supplied
+        ? 'Supplied by a user (not captured from the app)'
+        : 'Captured by the app\'s PlanProbe'
+              '${plan.name == null ? '' : ' "${plan.name}"'}',
+    if (plan.capturedAtUs != null)
+      'at +${formatDuration(plan.capturedAtUs!)} in the session',
+    if (plan.sqliteVersion != null) 'SQLite ${plan.sqliteVersion}',
+    if (plan.truncated) 'truncated',
+  ];
+  return '${parts.join(', ')}. Captured separately from the measured calls.';
 }

@@ -22,6 +22,7 @@ export 'src/lens.dart'
         tracelensVersion,
         appSpanKind,
         overflowGroup,
+        maxKeyedTextLength,
         errorTypeName;
 export 'src/stream_observer.dart'
     show streamSubscriptionKind, streamEmissionKind, streamErrorKind;

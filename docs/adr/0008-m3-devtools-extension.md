@@ -1,6 +1,6 @@
 # ADR 0008: M3, the DevTools extension
 
-- **Status:** Proposed (needs maintainer review before M4)
+- **Status:** Accepted (approved by the maintainer on 2026-12-23; the build stays out of git)
 - **Date:** 2026-12-23
 
 ## What M3 delivered

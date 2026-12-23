@@ -8,6 +8,7 @@ dart pub global activate tracelens_cli   # once published
 tracelens validate run.tracelens.json
 tracelens report run.tracelens.json            # text table
 tracelens report run.tracelens.json --format json
+tracelens findings run.tracelens.json  # rules Q01–Q04, see docs/rules.md
 ```
 
 Inside this repository, run `dart run tracelens_cli report <file>` instead.

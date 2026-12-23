@@ -7,3 +7,4 @@ library;
 
 export 'src/interceptor.dart' show TraceLensDriftInterceptor;
 export 'src/watch.dart' show TraceLensSelectable;
+export 'src/explain.dart' show driftExplain;

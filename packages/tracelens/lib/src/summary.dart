@@ -93,7 +93,9 @@ final class SessionSummary {
 
   static SummaryRow _row(SessionSnapshot s, Aggregate a) {
     var label = a.group;
-    for (final dict in s.dictionaries.values) {
+    for (final MapEntry(key: name, value: dict) in s.dictionaries.entries) {
+      // `#` dictionaries hold keyed data (e.g. plans), never labels.
+      if (name.startsWith('#')) continue;
       final text = dict[a.group];
       if (text != null) {
         label = text;

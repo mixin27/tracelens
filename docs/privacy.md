@@ -34,6 +34,15 @@ or stored for later redaction.
 Shape IDs are local to a session. Comparisons across sessions use the
 normalized shape plus the normalizer version.
 
+## Query plans
+
+Plans come only from queries the app registers with `PlanProbe` (see
+[rules.md](rules.md)). The probe accepts a single `SELECT` and runs
+`EXPLAIN QUERY PLAN` once on the app's own connection. Arguments are not
+stored. Plan details are sanitized like shapes: literals become `?`, non-ASCII
+details become opaque, and length and node counts are bounded. Imported plans
+are decoded and sanitized again. Tools never send SQL to the app.
+
 ## Labels
 
 Trace and span names must be **developer-supplied constants** (`feed.load`),
