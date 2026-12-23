@@ -1,6 +1,6 @@
 # ADR 0007: M2, the sqflite adapter, watch streams and isolate context
 
-- **Status:** Proposed (needs maintainer review before M3)
+- **Status:** Accepted (approved by the maintainer on 2026-12-23)
 - **Date:** 2026-12-23
 
 ## What M2 delivered

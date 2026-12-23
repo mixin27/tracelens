@@ -138,7 +138,8 @@ Opt-in metrics for shipped apps are a post-1.0 design (see
   exact values.
 - VM service methods are registered once per instrumented isolate:
   `ext.tracelens.hello`, `ext.tracelens.read` (paged by `afterSeq`, at most
-  200 events or 128 KiB per response) and `ext.tracelens.summary`. They are
+  200 events or 128 KiB per response), `ext.tracelens.state` (the export
+  without events; protocol 2) and `ext.tracelens.summary`. They are
   read-only: no SQL execution, file paths or toggles.
 - Export: `.tracelens.json` with a header, the safe shape dictionary, events,
   aggregates, completeness and policy. Imports are validated as untrusted input.

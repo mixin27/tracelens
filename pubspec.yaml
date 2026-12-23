@@ -11,6 +11,7 @@ workspace:
   - packages/tracelens_drift
   - packages/tracelens_sqflite
   - packages/tracelens_cli
+  - tools/devtools_extension
   - examples/dart_import_job
   - examples/flutter_issue_feed
 

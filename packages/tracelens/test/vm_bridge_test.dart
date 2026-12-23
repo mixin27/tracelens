@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:test/test.dart';
 import 'package:tracelens/src/vm_bridge.dart';
 import 'package:tracelens/tracelens.dart';
@@ -54,5 +56,32 @@ void main() {
     expect(s['dictionaries'], {
       'sql.shape': {'q1': 'SELECT ?'},
     });
+  });
+
+  test('state plus paged reads rebuild the same snapshot as an export', () {
+    final lens = TraceLens.localForTesting(productBuild: false);
+    addTearDown(lens.dispose);
+    for (var i = 0; i < 450; i++) {
+      final id = lens.intern('sql.shape', 'SELECT ${i % 3}', prefix: 'q');
+      lens.end(lens.begin('db.call', group: id, attrs: {'returnedRows': i}));
+    }
+    final state = VmBridge.state(lens);
+    expect(state['events'], isEmpty);
+    expect(state['lastSeq'], 450);
+    final doc = Map<String, Object?>.of(state)
+      ..remove('generation')
+      ..remove('firstSeq')
+      ..remove('lastSeq');
+    final events = <Object?>[];
+    var after = 0;
+    while (true) {
+      final page = VmBridge.read(lens, afterSeq: after);
+      events.addAll(page['events'] as List);
+      after = page['nextSeq'] as int;
+      if (page['more'] != true) break;
+    }
+    doc['events'] = events;
+    final rebuilt = SessionSnapshot.fromJson(jsonDecode(jsonEncode(doc)));
+    expect(jsonEncode(rebuilt.toJson()), jsonEncode(lens.snapshot().toJson()));
   });
 }
