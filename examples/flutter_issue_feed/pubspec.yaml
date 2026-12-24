@@ -39,6 +39,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   tracelens: ^0.1.0-dev.1
   tracelens_drift: ^0.1.0-dev.1
+  tracelens_sql: ^0.1.0-dev.1
   drift: ^2.36.0
   drift_flutter: ^0.3.1
 

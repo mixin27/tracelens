@@ -9,6 +9,10 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tracelens/tracelens.dart';
 import 'package:tracelens_drift/tracelens_drift.dart';
+import 'package:tracelens_sql/tracelens_sql.dart';
+
+import 'feed_bench.dart';
+import 'feed_data.dart';
 
 /// One lens for the UI isolate, created at the composition root.
 final TraceLens lens = TraceLens.local(
@@ -29,10 +33,17 @@ void main() {
 }
 
 class IssueFeedApp extends StatelessWidget {
-  const IssueFeedApp({super.key, this.openDatabase = _openDatabase});
+  const IssueFeedApp({
+    super.key,
+    this.openDatabase = _openDatabase,
+    this.openPlainDatabase = _openPlainDatabase,
+  });
 
   /// Opens the database; tests can replace it.
   final FeedDb Function() openDatabase;
+
+  /// Opens an uninstrumented copy, used only by "Measure overhead".
+  final FeedDb Function() openPlainDatabase;
 
   static FeedDb _openDatabase() => FeedDb(
     driftDatabase(
@@ -40,19 +51,30 @@ class IssueFeedApp extends StatelessWidget {
     ).interceptWith(TraceLensDriftInterceptor(lens, database: 'main')),
   );
 
+  static FeedDb _openPlainDatabase() =>
+      FeedDb(driftDatabase(name: 'issue_feed_plain'));
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'tracelens issue feed',
       theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      home: FeedPage(openDatabase: openDatabase),
+      home: FeedPage(
+        openDatabase: openDatabase,
+        openPlainDatabase: openPlainDatabase,
+      ),
     );
   }
 }
 
 class FeedPage extends StatefulWidget {
-  const FeedPage({super.key, required this.openDatabase});
+  const FeedPage({
+    super.key,
+    required this.openDatabase,
+    required this.openPlainDatabase,
+  });
   final FeedDb Function() openDatabase;
+  final FeedDb Function() openPlainDatabase;
 
   @override
   State<FeedPage> createState() => _FeedPageState();
@@ -65,22 +87,35 @@ class _FeedPageState extends State<FeedPage> {
 
   FeedDb get db => _db ??= widget.openDatabase();
 
+  String? _benchResult;
+  PlanProbe? _probe;
+
   Future<void> _load() async {
     setState(() => _busy = true);
+    await ensureFeedData(db);
     final titles = await lens.trace('feed.load', () async {
-      await _ensureData();
       final rows = await db
-          .customSelect(
-            'SELECT id, title FROM issue WHERE team = ? AND closed = 0 '
-            'ORDER BY updated DESC, id DESC LIMIT 50',
-            variables: [Variable(2)],
-          )
+          .customSelect(firstPageSql, variables: [Variable(2)])
           .get();
+      // The N+1 the rules flag (Q02): one label query per row.
+      await lens.trace('feed.labels', () async {
+        for (final r in rows) {
+          await db
+              .customSelect(labelsSql, variables: [Variable(r.read<int>('id'))])
+              .get();
+        }
+      });
       return lens.traceSync(
         'feed.map',
         () => [for (final r in rows) r.read<String>('title')],
       );
     });
+    // Plans are captured by the app itself, outside the timed trace.
+    final probe = _probe ??= PlanProbe(lens, explain: driftExplain(db))
+      ..register('feed.first_page', firstPageSql)
+      ..register('feed.labels', labelsSql);
+    await probe.capture('feed.first_page', [2]);
+    await probe.capture('feed.labels', [1]);
     if (!mounted) return;
     setState(() {
       _titles = titles;
@@ -88,28 +123,21 @@ class _FeedPageState extends State<FeedPage> {
     });
   }
 
-  Future<void> _ensureData() async {
-    await db.customStatement(
-      'CREATE TABLE IF NOT EXISTS issue(id INTEGER PRIMARY KEY, '
-      'team INTEGER NOT NULL, closed INTEGER NOT NULL, '
-      'updated INTEGER NOT NULL, title TEXT NOT NULL)',
-    );
-    final count = await db
-        .customSelect('SELECT count(*) AS c FROM issue')
-        .getSingle();
-    if (count.read<int>('c') > 0) return;
-    await lens.trace('feed.seed', () async {
-      await db.batch((b) {
-        for (var i = 1; i <= 12000; i++) {
-          b.customStatement('INSERT INTO issue VALUES (?, ?, ?, ?, ?)', [
-            i,
-            i % 4,
-            i % 5 == 0 ? 1 : 0,
-            i ~/ 10,
-            'Item $i',
-          ]);
-        }
-      });
+  Future<void> _measure() async {
+    setState(() {
+      _busy = true;
+      _benchResult = 'Measuring…';
+    });
+    final plain = widget.openPlainDatabase();
+    await ensureFeedData(plain);
+    await ensureFeedData(db);
+    final result = await measureOverhead(plain, db);
+    await plain.close();
+    debugPrint(result.toString());
+    if (!mounted) return;
+    setState(() {
+      _benchResult = result.toString();
+      _busy = false;
     });
   }
 
@@ -136,6 +164,11 @@ class _FeedPageState extends State<FeedPage> {
                 : Colors.grey.shade300,
             child: Text(status, key: const Key('lens-status')),
           ),
+          if (_benchResult != null)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(_benchResult!, key: const Key('bench-result')),
+            ),
           Expanded(
             child: ListView.builder(
               itemCount: _titles.length,
@@ -144,10 +177,24 @@ class _FeedPageState extends State<FeedPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('load-feed'),
-        onPressed: _busy ? null : _load,
-        label: Text(_busy ? 'Loading…' : 'Load feed'),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.extended(
+            key: const Key('measure-overhead'),
+            heroTag: 'measure',
+            onPressed: _busy || !lens.isEnabled ? null : _measure,
+            label: const Text('Measure overhead'),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton.extended(
+            key: const Key('load-feed'),
+            heroTag: 'load',
+            onPressed: _busy ? null : _load,
+            label: Text(_busy ? 'Working…' : 'Load feed'),
+          ),
+        ],
       ),
     );
   }

@@ -413,9 +413,7 @@ final class TraceLens {
     _active--;
     final now = _clock.elapsedMicroseconds;
     final elapsed = now - token._startUs;
-    final merged = attrs == null
-        ? token._attrs
-        : ({...token._attrs, ..._attrs(attrs)});
+    final merged = attrs == null ? token._attrs : _mergeAttrs(token, attrs);
     final failed = outcome == Outcome.error;
     _buffer.add(
       TraceEvent(
@@ -606,6 +604,18 @@ final class TraceLens {
     if (isSafeLabel(value)) return value;
     _invalidLabels++;
     return invalidLabel;
+  }
+
+  // The token's map is owned by the token (built by [_attrs]), so end
+  // attributes are added to it instead of copying both into a third map.
+  Map<String, AttrValue> _mergeAttrs(
+    SpanToken token,
+    Map<String, Object?> raw,
+  ) {
+    final extra = _attrs(raw);
+    if (extra.isEmpty) return token._attrs;
+    if (token._attrs.isEmpty) return extra;
+    return token._attrs..addAll(extra);
   }
 
   Map<String, AttrValue> _attrs(Map<String, Object?>? raw) {

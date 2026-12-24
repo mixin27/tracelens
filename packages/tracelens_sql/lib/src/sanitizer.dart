@@ -3,8 +3,11 @@
 /// Turns a SQL string into a privacy-safe *shape*: literals and parameters
 /// become `?`, comments are removed, whitespace and list arity are coalesced.
 /// When safety is uncertain the result is *opaque*: only the operation kind is
-/// kept. The raw SQL is never stored by this class.
+/// kept. SQL containing literals is never stored by this class; SQL that is
+/// already identical to its own shape may be remembered by that text.
 library;
+
+import 'package:meta/meta.dart';
 
 /// Version of the normalization rules. Shapes are only comparable across
 /// sessions when this matches.
@@ -78,8 +81,31 @@ final class SqlSanitizer {
   /// Longer shapes are truncated.
   final int maxShapeLength;
 
+  // SQL whose sanitized shape is exactly the input (no literals, comments or
+  // extra whitespace) carries no data, so it can be remembered by its own
+  // text: every key here is also a shape text. SQL with literals is never
+  // stored (docs/privacy.md: no raw SQL as a cache key).
+  static const int _maxCachedShapes = 256;
+  final Map<String, SqlShape> _identical = {};
+
+  /// SQL texts remembered because they equal their own shape. For tests.
+  @visibleForTesting
+  Iterable<String> get cachedShapeTexts => _identical.keys;
+
   /// Sanitizes [sql].
   SqlShape sanitize(String sql) {
+    final cached = _identical[sql];
+    if (cached != null) return cached;
+    final shape = _sanitize(sql);
+    if (shape.text == sql &&
+        !shape.truncated &&
+        _identical.length < _maxCachedShapes) {
+      _identical[sql] = shape;
+    }
+    return shape;
+  }
+
+  SqlShape _sanitize(String sql) {
     if (sql.length > maxInputLength) {
       return SqlShape._(_firstWordOperation(sql), opaqueReason: 'too-long');
     }

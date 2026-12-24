@@ -2,8 +2,9 @@
 
 **Find where your Dart and Flutter app actually spends its time, starting with the database.**
 
-> **Status: pre-alpha.** Nothing is published to pub.dev yet. APIs in this
-> repository are proposals until the 1.0 release. See [docs/roadmap.md](docs/roadmap.md).
+> **Status: 1.0 candidate, not published.** Milestones M0–M5 are done (see
+> [docs/roadmap.md](docs/roadmap.md)). Publishing to pub.dev is a separate
+> maintainer step; APIs may still change before it.
 
 tracelens is an open-source profiler for Flutter apps and standalone Dart
 programs. When a screen loads slowly, a request takes too long or a batch job
@@ -16,7 +17,7 @@ queries over large datasets are the most common pain point. The core is
 generic, and other modules (HTTP, isolates and more) can plug into the same
 trace model later.
 
-## What it will do (1.0 goals)
+## What it does
 
 - **Trace operations** such as `feed.load` or `import.batch`, with nested spans
   and the database calls made inside them.
@@ -33,7 +34,9 @@ trace model later.
   found in the query plan.
 
 It is a **development-time** tool. Capture refuses to start in release or
-product builds.
+product builds. With capture on, each database call costs about 2–6 µs of
+extra CPU time; with it off, nothing measurable (see
+[docs/performance.md](docs/performance.md)).
 
 ## Why not an existing tool?
 
@@ -45,7 +48,7 @@ product builds.
 
 tracelens complements these tools and does not replace them.
 
-## Packages (planned)
+## Packages
 
 | Package | Purpose |
 |---|---|
@@ -53,7 +56,7 @@ tracelens complements these tools and does not replace them.
 | `tracelens_sql` | SQL shape sanitizer, database event types, SQLite plan parser, SQL rules (pure Dart, web-safe) |
 | `tracelens_drift` | Drift `QueryInterceptor` adapter and watch-stream observer |
 | `tracelens_sqflite` | `sqflite_common` adapter (mobile sqflite or `sqflite_common_ffi`) |
-| `tracelens_cli` | `tracelens validate` / `tracelens report` for exported sessions |
+| `tracelens_cli` | `tracelens validate` / `report` / `findings` for exported sessions |
 
 ## Documentation
 
@@ -62,6 +65,7 @@ tracelens complements these tools and does not replace them.
 - [Driver integration notes](docs/drivers.md)
 - [DevTools extension](docs/devtools.md)
 - [Rules and query plans](docs/rules.md)
+- [Performance](docs/performance.md)
 - [Roadmap](docs/roadmap.md)
 - [Architecture decision records](docs/adr/)
 
