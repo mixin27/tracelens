@@ -1,0 +1,65 @@
+---
+title: DevTools tab
+description: Read findings, queries and timelines live or from a saved session.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The **tracelens** tab ships inside the `tracelens` package. DevTools lists it
+automatically for any app that depends on `tracelens`, next to other
+extensions such as Drift's.
+
+1. Run the app in **debug or profile** mode (`flutter run --profile`, or
+   `dart run --observe`).
+2. Open DevTools and select **tracelens**. The first time, DevTools asks you to
+   enable the extension.
+3. Use the app. The tab polls every second and shows a **Live** badge.
+
+It is designed for a developer with five minutes to isolate a problem: the
+default view is sorted by impact, every finding links to its evidence, and
+there is no single opaque "performance score".
+
+## Findings
+
+![Findings tab: slow query, possible N+1 and table scans, with the detail of the selected Q02 finding](../../../assets/devtools-findings.jpg)
+
+Findings from rules Q01–Q04, ranked by severity and then by time. The detail
+shows severity (impact) and confidence (evidence quality) separately, the
+measured numbers, the evidence events, and buttons to open the query or the
+timeline. See [How findings work](/rules/overview/).
+
+## Queries
+
+![Queries tab: grouped SQL shapes with call counts, total and tail time](../../../assets/devtools-queries.jpg)
+
+Switch between grouped shapes and individual calls. Sort, search, filter and
+jump to the parent trace. The query detail shows the sanitized shape, timing
+boundary, row counts, distribution, captured plan, related traces and
+findings. When a field is unavailable, it says why.
+
+## Timeline
+
+![Timeline tab: one feed.labels.n_plus_one trace with its 50 sequential database calls](../../../assets/devtools-timeline.jpg)
+
+One trace at a time, with app spans and database calls on separate lanes,
+summed DB time next to time with a call in flight, and gaps shown as gaps.
+**Text view** gives the same information without the chart.
+
+## Freeze and import
+
+- **Freeze view** stops the display from updating. Capture continues in the
+  app; the badge makes the difference clear.
+- **Import file** loads a `.tracelens.json` session when there is no live
+  connection. The tab works without a connected app.
+
+Live data goes through the same validation as an imported file, so the two
+views cannot disagree, and both match the CLI.
+
+<Aside title="Lost data">
+The app keeps a bounded buffer. If events were evicted before the tab read
+them, a banner says how many, and views that need complete data are marked
+incomplete. Aggregates (counts and totals) stay exact. See
+[Limits and data loss](/concepts/limits/).
+</Aside>
+
+There is **no data editor and no SQL console**. The tab only reads.

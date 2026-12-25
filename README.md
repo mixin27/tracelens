@@ -5,6 +5,8 @@
 > **Status: 1.0.0.** A development-time profiler, validated on the Dart VM
 > (macOS, Linux CI) and the Android emulator. Physical devices and iOS are not
 > yet validated; see [docs/roadmap.md](docs/roadmap.md).
+>
+> **Documentation: [tracelens.kyawzayartun.com](https://tracelens.kyawzayartun.com)**
 
 tracelens is an open-source profiler for Flutter apps and standalone Dart
 programs. When a screen loads slowly, a request takes too long or a batch job
@@ -81,6 +83,10 @@ tracelens complements these tools and does not replace them.
 | `tracelens_cli` | `tracelens validate` / `report` / `findings` for exported sessions |
 
 ## Documentation
+
+The user guide lives at
+[tracelens.kyawzayartun.com](https://tracelens.kyawzayartun.com) (source in
+[site/](site/)). The design record stays in `docs/`:
 
 - [Architecture](docs/architecture.md)
 - [Privacy model](docs/privacy.md)

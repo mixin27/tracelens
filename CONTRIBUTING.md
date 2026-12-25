@@ -6,6 +6,7 @@ bug reports from real apps and device testing are just as valuable as code.
 ## Ways to help
 
 - **Discuss design.** Comment on open issues and ADRs in [docs/adr](docs/adr/).
+- **Improve the docs site.** Pages are Markdown in [site/src/content/docs](site/src/content/docs/); `cd site && npm ci && npm run dev` to preview. Every page has an "Edit page" link.
 - **Report driver behavior.** Tell us about real Drift or sqflite setups:
   isolates, transactions, large tables.
 - **Write code.** Pick an issue labeled `good first issue` or `help wanted`, and

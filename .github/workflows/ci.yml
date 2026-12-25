@@ -77,3 +77,24 @@ jobs:
       - name: Clean consumer (pure Dart, outside the workspace, JIT + web + AOT)
         if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'
         run: DART_SDK_BIN="$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" tool/clean_consumer.sh
+
+  site:
+    name: Docs site build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build (fails on broken content or config)
+        run: npm run build
