@@ -88,6 +88,31 @@ capture:
 - An emulator on a laptop is not a phone. Physical devices are still
   pending.
 
+### iOS Simulator (iPhone 18 Pro Max, iOS 27.0), Flutter 3.50.3, debug mode only
+
+The iOS Simulator runs only debug builds. `flutter run --profile` reports
+"Profile mode is not supported", and `flutter build ios --profile|--release
+--simulator` refuses with "… mode is not supported for simulators". So
+these numbers come from a JIT debug build. They are **indicative only** and
+cannot be compared with the profile rows above.
+
+| Run | Baseline per run | Monitored per run | Median slowdown | Added per call |
+|---|---|---|---|---|
+| 1 | 10.74 ms | 11.66 ms | 16.2% | 14.6 µs |
+| 2 | 9.31 ms | 9.65 ms | 18.7% | 15.5 µs |
+| 3 | 8.87 ms | 9.82 ms | 9.7% | 8.9 µs |
+| 4 | 9.20 ms | 9.64 ms | 7.4% | 6.4 µs |
+| 5 | 9.53 ms | 10.33 ms | 5.1% | 6.1 µs |
+
+- Each run is 30 ABBA pairs of 99 calls. On the simulator a call costs
+  about 95 µs through drift_flutter's background connection, about five
+  times faster than on the Android emulator. So the same absolute cost
+  shows up as a larger percentage.
+- The cost falls across runs (from about 15 to 6 µs per call) as the JIT
+  warms up, and ends close to the desktop range.
+- Host: macOS 27.2.1, Apple M1 Pro, Xcode 27.0 (27A266a).
+- Profile-mode numbers on iOS need a physical device (still pending).
+
 ### Where the time goes (local capture)
 
 Measured with `tool/profile_hot_path.dart`:
@@ -162,7 +187,9 @@ core, and most polls take far less time.
 
 ## Not measured
 
-- Physical Android and iOS devices; iOS in general.
+- Physical Android and iOS devices. On iOS only the Simulator was checked,
+  and only in debug mode (see above): there are no iOS profile or release
+  measurements.
 - Frame timings (jank) with the panel open.
 - Isolates other than the UI isolate on device.
 - Very large rows or result sets. Row contents are never captured, so the

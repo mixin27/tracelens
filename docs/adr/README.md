@@ -16,3 +16,4 @@ Copy an existing file, number it sequentially and set its status
 | [0008](0008-m3-devtools-extension.md) | M3: DevTools extension | Accepted |
 | [0009](0009-m4-rules-and-plans.md) | M4: rules Q01–Q04 and plan probe | Accepted |
 | [0010](0010-m5-hardening.md) | M5: 1.0 hardening (benchmarks, soak, docs) | Accepted |
+| [0011](0011-ios-simulator-validation.md) | iOS Simulator validation of 1.0.0 | Proposed |
