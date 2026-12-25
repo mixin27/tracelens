@@ -130,7 +130,7 @@ Opt-in metrics for shipped apps are a post-1.0 design (see
 - Versioned schema, typed Dart models, JSON at the boundary. IDs are strings
   (web-safe). Times are integer µs from a monotonic origin, plus a clock-domain ID.
 - One completed record per call. In-flight work is tracked separately, with limits.
-- Starting limits per isolate (to be tuned in M5): 4,096 events or about 2 MiB,
+- Limits per isolate (kept after the M5 soak, see docs/performance.md): 4,096 events or about 2 MiB,
   512 shapes, 256 active spans. The oldest events are evicted, and gaps and
   drop counts are reported.
 - Aggregates (counts, sums, histograms) are kept separately from ring eviction.

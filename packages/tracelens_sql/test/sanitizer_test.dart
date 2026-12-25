@@ -142,4 +142,31 @@ void main() {
       );
     });
   });
+
+  test('only SQL identical to its own shape is remembered', () {
+    final s = SqlSanitizer();
+    const clean = 'SELECT title FROM issue WHERE id = ?';
+    final inputs = [
+      clean,
+      clean, // second call is served from memory, same result
+      "SELECT title FROM issue WHERE name = 'CANARY-cache'",
+      'SELECT title FROM issue WHERE id = 4242',
+      'SELECT title FROM issue WHERE id IN (?, ?, ?)',
+      'select title from issue where id = ?',
+      'SELECT title  FROM issue WHERE id = ?',
+      'SELECT title FROM issue -- CANARY-comment\nWHERE id = ?',
+    ];
+    final shapes = [for (final q in inputs) s.sanitize(q).text];
+    expect(shapes[0], clean);
+    expect(shapes[1], clean);
+    expect(s.cachedShapeTexts, [clean]);
+    for (final key in s.cachedShapeTexts) {
+      expect(s.sanitize(key).text, key);
+      expect(key, isNot(contains('CANARY')));
+      expect(key, isNot(contains('4242')));
+    }
+    // Results are the same with and without memory.
+    final fresh = [for (final q in inputs) SqlSanitizer().sanitize(q).text];
+    expect(shapes, fresh);
+  });
 }

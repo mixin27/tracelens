@@ -1,6 +1,6 @@
 # ADR 0009: M4, rules Q01–Q04 and the plan probe
 
-- **Status:** Proposed (needs maintainer review before M5)
+- **Status:** Accepted (approved by the maintainer on 2026-12-24)
 - **Date:** 2026-12-23
 
 ## What M4 delivered

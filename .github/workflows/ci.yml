@@ -54,7 +54,7 @@ jobs:
       - name: Test
         if: steps.ws.outputs.present == 'true'
         run: |
-          for dir in packages/*/ tools/*/ examples/*/; do
+          for dir in packages/*/ tools/*/ examples/*/ benchmarks/*/; do
             [ -d "$dir/test" ] || continue
             echo "::group::$dir"
             if grep -q "sdk: flutter" "$dir/pubspec.yaml"; then
@@ -64,6 +64,11 @@ jobs:
             fi
             echo "::endgroup::"
           done
+
+      - name: Soak smoke (bounds, panel reads, export; 20 s)
+        if: steps.ws.outputs.present == 'true'
+        working-directory: benchmarks/tracelens_bench
+        run: dart run bin/soak.dart --minutes 0.34 --rate 1500 --min-events 20000
 
       - name: Build and validate the DevTools extension
         if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'

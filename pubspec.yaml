@@ -14,6 +14,7 @@ workspace:
   - tools/devtools_extension
   - examples/dart_import_job
   - examples/flutter_issue_feed
+  - benchmarks/tracelens_bench
 
 dev_dependencies:
   lints: ^6.0.0

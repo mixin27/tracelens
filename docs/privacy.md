@@ -27,6 +27,12 @@ When a query is captured, a conservative **SQLite-aware tokenizer**:
 5. Coalesces whitespace and list arity, but keeps enough structure to tell
    apart different projections, joins and predicates.
 
+For speed, the sanitizer remembers (at most 256) SQL strings that are
+**identical to their own shape**: no literals, parameters other than `?`,
+comments or extra whitespace. Such a string carries no data, so every key in
+that cache is also a shape text. SQL with literals is never cached, and a test
+guards this.
+
 If safety is uncertain, the adapter records **operation only** (`select`,
 `insert`...) with no shape. The raw SQL string is never passed to the analyzer
 or stored for later redaction.
