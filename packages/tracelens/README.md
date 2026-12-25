@@ -4,7 +4,7 @@ Core of [tracelens](../../README.md): traces and spans for Dart and Flutter,
 bounded privacy-safe capture, `.tracelens.json` export and the read-only VM
 service bridge used by the DevTools extension.
 
-> Pre-alpha. Not published yet.
+> Development-time only: capture refuses to start in release builds.
 
 ```dart
 import 'package:tracelens/tracelens.dart';

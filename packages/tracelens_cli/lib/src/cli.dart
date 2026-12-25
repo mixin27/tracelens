@@ -23,7 +23,7 @@ abstract final class ExitCodes {
 /// Largest session file the CLI will read.
 const int maxSessionFileBytes = 64 * 1024 * 1024;
 
-const String _version = '0.1.0-dev.1';
+const String _version = '1.0.0';
 
 ArgParser _parser() {
   final parser = ArgParser()

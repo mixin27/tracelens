@@ -4,7 +4,7 @@ Validate and summarize exported `.tracelens.json` sessions. No Flutter, no
 network.
 
 ```bash
-dart pub global activate tracelens_cli   # once published
+dart pub global activate tracelens_cli
 tracelens validate run.tracelens.json
 tracelens report run.tracelens.json            # text table
 tracelens report run.tracelens.json --format json

@@ -14,7 +14,7 @@ import 'stream_observer.dart';
 import 'vm_bridge.dart';
 
 /// Version of this package, written into exports.
-const String tracelensVersion = '0.1.0-dev.1';
+const String tracelensVersion = '1.0.0';
 
 /// Kind used for spans created with [TraceLens.trace] and [TraceLens.traceSync].
 const String appSpanKind = 'app.span';

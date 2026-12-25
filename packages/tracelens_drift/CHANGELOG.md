@@ -1,5 +1,8 @@
-## 0.1.0-dev.1 (unreleased)
+## 1.0.0
 
-- Initial development version. Not published.
+First release: a development-time profiler (capture refuses to start in release builds).
+
+### Development history (M1–M5)
+
 - M2: watchTraced helpers for watch streams.
 - M4: driftExplain for PlanProbe.
