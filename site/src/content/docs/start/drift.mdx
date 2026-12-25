@@ -1,0 +1,76 @@
+---
+title: Drift
+description: Profile a Drift database with tracelens in a few lines.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+<Steps>
+
+1. Add the packages.
+
+   ```bash
+   flutter pub add tracelens tracelens_drift
+   ```
+
+2. Create one lens at your composition root and add the interceptor to your
+   executor.
+
+   ```dart
+   import 'package:drift/drift.dart';
+   import 'package:drift_flutter/drift_flutter.dart';
+   import 'package:tracelens/tracelens.dart';
+   import 'package:tracelens_drift/tracelens_drift.dart';
+
+   final lens = TraceLens.local(); // refuses to start in release builds
+
+   final db = AppDatabase(
+     driftDatabase(name: 'app')
+         .interceptWith(TraceLensDriftInterceptor(lens, database: 'main')),
+   );
+   ```
+
+   `database` is a fixed alias (`main`, `cache`). It is shown instead of the
+   file path, which is never recorded.
+
+3. Wrap the operations you care about.
+
+   ```dart
+   final items = await lens.trace('feed.load', () async {
+     final rows = await db.select(db.issues).get();
+     return lens.traceSync('feed.map', () => rows.map(Item.from).toList());
+   });
+   ```
+
+4. Run the app in **debug or profile** mode, open DevTools and select the
+   **tracelens** tab. See [DevTools tab](/guides/devtools/).
+
+</Steps>
+
+## What is recorded
+
+- Each statement: sanitized shape, operation, duration, returned or affected
+  rows, outcome.
+- Transactions, including nested savepoints, with commit or rollback.
+  Statements inside are children of the transaction span.
+- Batches, with their statement count.
+
+Results, errors and transaction behavior are unchanged, and a disabled lens
+delegates directly to the executor.
+
+<Aside title="Timing boundary">
+The interceptor runs on the calling isolate. With a background executor
+(`driftDatabase`, `NativeDatabase.createInBackground`), durations include the
+isolate hop, SQLite work and row materialization. See
+[What a timing means](/concepts/timing/).
+</Aside>
+
+## Drift on sqflite
+
+With `drift_sqflite` you can add both adapters to the same lens. Each
+statement is still recorded once, by the Drift adapter.
+
+## Next
+
+- [Watch streams](/guides/streams/) with `watchTraced`
+- [Query plans](/guides/query-plans/) with `driftExplain`

@@ -1,0 +1,73 @@
+---
+title: sqflite
+description: Profile sqflite (mobile or FFI) with tracelens.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+`tracelens_sqflite` builds on the public `sqflite_common` interfaces, so it
+works with mobile `sqflite` and with `sqflite_common_ffi` on the Dart VM.
+
+<Steps>
+
+1. Add the packages.
+
+   ```bash
+   flutter pub add tracelens tracelens_sqflite
+   ```
+
+2. Wrap the database factory.
+
+   ```dart
+   import 'package:sqflite/sqflite.dart';
+   import 'package:tracelens/tracelens.dart';
+   import 'package:tracelens_sqflite/tracelens_sqflite.dart';
+
+   final lens = TraceLens.local();
+   final factory = TraceLensSqflite.wrapFactory(databaseFactory, lens);
+   final db = await factory.openDatabase('app.db', options: OpenDatabaseOptions(
+     version: 1,
+     onCreate: (db, v) => db.execute('CREATE TABLE issue (...)'),
+   ));
+   ```
+
+   To trace one database instead of a whole factory, use
+   `TraceLensSqflite.wrapDatabase(db, lens)`. Wrapping twice with the same
+   lens returns the existing wrapper.
+
+3. Wrap your operations and open the DevTools tab.
+
+   ```dart
+   await lens.trace('feed.load', () => db.query('issue', limit: 50));
+   ```
+
+</Steps>
+
+## What is recorded
+
+| Event | Details |
+|---|---|
+| `db.open` | Time to open, including `onCreate` / `onUpgrade` callbacks |
+| `db.call` | One per statement: sanitized shape, operation, duration, argument count, returned or affected rows, outcome |
+| `db.transaction` | `transaction` / `readTransaction`, committed or rolled back. Statements inside are child spans |
+| `db.batch` | `commit` / `apply` time, statement count, `noResult` and `continueOnError`. Per-statement times are never estimated |
+| `db.cursor` | Lifetime from open to close, time waiting in `moveNext`, fetch count and consumed rows |
+
+<Aside title="Derived shapes">
+Structured calls such as `insert(table, values)` and `query(table, where: ...)`
+get a **derived** shape (`derived: true`), because sqflite builds the real SQL
+internally. A derived shape is never presented as the exact driver SQL, and
+it lowers the confidence of rule Q02.
+</Aside>
+
+## Behavior
+
+Results, exceptions, rollback, `getVersion` and `setVersion` behave exactly as
+without the adapter. Transaction callbacks receive a wrapped transaction.
+Calling the parent database from inside a transaction deadlocks with or
+without the adapter. Migration callbacks receive the unwrapped database, so
+their statements are covered by the `db.open` span.
+
+**Timing boundary:** on mobile, durations include the platform channel and
+native SQLite work. With `sqflite_common_ffi` they include the isolate hop
+unless you use the no-isolate factory.

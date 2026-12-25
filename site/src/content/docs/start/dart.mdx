@@ -1,0 +1,63 @@
+---
+title: Plain Dart and the CLI
+description: Use tracelens without Flutter, export sessions and read them with the CLI.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+tracelens needs no Flutter. Batch jobs, servers and command-line tools can
+record sessions, export them and analyze them with the CLI.
+
+```dart
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:tracelens/tracelens.dart';
+import 'package:tracelens_drift/tracelens_drift.dart';
+
+Future<void> main() async {
+  final lens = TraceLens.local();
+  if (!lens.isEnabled) {
+    stderr.writeln(lens.refusedReason); // e.g. an AOT (product) build
+    return;
+  }
+  final db = AppDatabase(NativeDatabase.memory()
+      .interceptWith(TraceLensDriftInterceptor(lens, database: 'main')));
+
+  await lens.trace('import.issues', () => importIssues(db));
+
+  File('run.tracelens.json')
+      .writeAsStringSync(jsonEncode(lens.snapshot().toJson()));
+}
+```
+
+<Aside type="caution" title="AOT builds">
+`dart compile exe` and `dart build cli` produce product builds, where capture
+refuses to start. Profile with `dart run` (JIT).
+</Aside>
+
+## Read a session with the CLI
+
+```bash
+dart pub global activate tracelens_cli
+
+tracelens validate run.tracelens.json
+tracelens report run.tracelens.json            # text table, sorted by total time
+tracelens report run.tracelens.json --format json
+tracelens findings run.tracelens.json          # rules Q01–Q04
+```
+
+The DevTools tab can import the same file, and both show identical findings.
+See the [CLI reference](/reference/cli/).
+
+## Follow a running program live
+
+Start the program with the VM service enabled, then open DevTools against it:
+
+```bash
+dart run --observe bin/main.dart
+```
+
+The repository's `examples/dart_import_job` has a `--serve` mode that keeps
+refreshing a feed so you can watch it live.

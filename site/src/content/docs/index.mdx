@@ -1,0 +1,77 @@
+---
+title: tracelens
+description: An open-source profiler for Dart and Flutter that shows where your app spends its time, starting with SQLite through Drift and sqflite.
+template: splash
+hero:
+  tagline: Find where your Dart and Flutter app actually spends its time, starting with the database.
+  actions:
+    - text: Get started
+      link: /start/introduction/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/mixin27/tracelens
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+
+![The tracelens DevTools tab: findings ranked by impact, with the evidence for a possible N+1](../../assets/devtools-findings.jpg)
+
+## Install
+
+<Tabs syncKey="driver">
+	<TabItem label="Drift">
+		```bash
+		flutter pub add tracelens tracelens_drift
+		```
+	</TabItem>
+	<TabItem label="sqflite">
+		```bash
+		flutter pub add tracelens tracelens_sqflite
+		```
+	</TabItem>
+	<TabItem label="CLI">
+		```bash
+		dart pub global activate tracelens_cli
+		```
+	</TabItem>
+</Tabs>
+
+## What you get
+
+<CardGrid stagger>
+	<Card title="Operations, not just queries" icon="list-format">
+		Wrap `feed.load` or `import.batch` in a trace and see every database call
+		it made, nested under the spans that made it.
+	</Card>
+	<Card title="Findings with evidence" icon="magnifier">
+		Rules for slow queries, possible N+1 patterns, large results and table
+		scans. Each finding links to the events that triggered it.
+	</Card>
+	<Card title="A DevTools tab" icon="laptop">
+		Findings, Queries and Timeline, live from a debug or profile build, or
+		from a saved `.tracelens.json` file.
+	</Card>
+	<Card title="Private by design" icon="approve-check">
+		SQL is reduced to a sanitized shape when it is captured. Bind values, rows,
+		paths and error text are never stored.
+	</Card>
+	<Card title="Development time only" icon="warning">
+		Capture refuses to start in release builds, and the code is tree-shaken
+		from them.
+	</Card>
+	<Card title="Honest numbers" icon="information">
+		Every timing names what it measured. Summed time is kept apart from wall
+		time, and nothing is inferred that was not measured.
+	</Card>
+</CardGrid>
+
+## Next steps
+
+<CardGrid>
+	<LinkCard title="Drift setup" href="/start/drift/" description="Add the interceptor and your first trace." />
+	<LinkCard title="sqflite setup" href="/start/sqflite/" description="Wrap the database factory." />
+	<LinkCard title="The rules" href="/rules/overview/" description="What Q01–Q04 look for and what to try." />
+	<LinkCard title="Performance cost" href="/concepts/performance/" description="About 2–6 µs per captured call, measured." />
+</CardGrid>
