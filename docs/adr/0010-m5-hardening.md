@@ -1,6 +1,6 @@
 # ADR 0010: M5, 1.0 hardening
 
-- **Status:** Proposed
+- **Status:** Accepted (approved by the maintainer on 2026-12-25, with the recommendations below)
 - **Date:** 2026-12-24
 
 ## What M5 delivered
@@ -57,24 +57,25 @@ The ≤5% target was not met for in-process SQLite calls that cost a few µs.
 The workload was not changed to hide this. Both numbers are published in
 `docs/performance.md`, and the claim we make is absolute: 2–6 µs per call.
 
-## Decisions to review
+## Decisions (accepted 2026-12-25)
 
-1. **Accept the absolute-cost framing for 1.0.**
-   - The overhead is a fixed cost per call, not a percentage.
-   - Typical Flutter setups (a background isolate or a platform channel,
-     with calls of hundreds of µs) stay under 5%.
-   - Hot loops of in-memory point lookups do not.
-   - Alternative: hold 1.0 for deeper optimization. The remaining cost is
-     mostly the async wrapper and the event itself; sanitizing SQL with
-     literals costs about 0.8 µs.
-2. **Keep the limits** at 4,096 events, about 2 MiB, 512 groups and 512
-   shapes. The soak shows that they hold under churn with stable RSS.
-3. **Accept the package size.** `tracelens` ships the compiled extension
-   (15 MB compressed). Splitting the extension into its own package is
-   possible after 1.0.
-4. **Version.** The packages stay at `0.1.0-dev.1` in this PR. Choosing
-   `1.0.0` (or a `0.x` first release) and publishing are maintainer
-   actions.
+1. **Absolute-cost framing for 1.0.** Docs claim about 2–6 µs per captured
+   call (desktop, AOT or JIT) and show the percentage only next to the call
+   cost it was measured against. The ≤5% target is reported as met for
+   typical Flutter setups (background isolate, emulator profile run) and not
+   met for in-process micro-workloads. Further optimization (the async
+   wrapper, sanitizing SQL with literals) is post-1.0 work, not a release
+   blocker.
+2. **Keep the limits:** 4,096 events, about 2 MiB, 512 groups, 512 shapes
+   per isolate. The soak showed them holding with stable memory.
+3. **Ship the extension inside `tracelens`** (15 MB compressed, well under
+   pub.dev's 100 MB limit). Splitting it into its own package can be
+   revisited after 1.0 if size becomes a complaint.
+4. **Version 1.0.0** for all five packages. The 1.0 scope (ADR 0002) is a
+   development-time profiler; every M5 gate has evidence, and the untested
+   targets below are listed in the README and docs instead of holding the
+   version back. The API follows semantic versioning from here: breaking
+   changes need 2.0. Publishing stays a maintainer action.
 
 ## Not tested
 

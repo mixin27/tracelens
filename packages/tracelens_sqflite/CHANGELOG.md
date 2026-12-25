@@ -1,4 +1,7 @@
-## 0.1.0-dev.1 (unreleased)
+## 1.0.0
 
-- Initial development version. Not published.
+First release: a development-time profiler (capture refuses to start in release builds).
+
+### Development history (M1–M5)
+
 - M4: sqfliteExplain for PlanProbe.

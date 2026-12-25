@@ -14,10 +14,10 @@ dependencies:
   sqflite_common: ^2.5.19
   sqflite_common_ffi: ^2.4.8
   sqlite3: ^3.9.3
-  tracelens: ^0.1.0-dev.1
-  tracelens_drift: ^0.1.0-dev.1
-  tracelens_sql: ^0.1.0-dev.1
-  tracelens_sqflite: ^0.1.0-dev.1
+  tracelens: ^1.0.0
+  tracelens_drift: ^1.0.0
+  tracelens_sql: ^1.0.0
+  tracelens_sqflite: ^1.0.0
 
 dev_dependencies:
   lints: ^6.0.0

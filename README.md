@@ -2,9 +2,9 @@
 
 **Find where your Dart and Flutter app actually spends its time, starting with the database.**
 
-> **Status: 1.0 candidate, not published.** Milestones M0–M5 are done (see
-> [docs/roadmap.md](docs/roadmap.md)). Publishing to pub.dev is a separate
-> maintainer step; APIs may still change before it.
+> **Status: 1.0.0.** A development-time profiler, validated on the Dart VM
+> (macOS, Linux CI) and the Android emulator. Physical devices and iOS are not
+> yet validated; see [docs/roadmap.md](docs/roadmap.md).
 
 tracelens is an open-source profiler for Flutter apps and standalone Dart
 programs. When a screen loads slowly, a request takes too long or a batch job
@@ -37,6 +37,28 @@ It is a **development-time** tool. Capture refuses to start in release or
 product builds. With capture on, each database call costs about 2–6 µs of
 extra CPU time; with it off, nothing measurable (see
 [docs/performance.md](docs/performance.md)).
+
+## Quick start (Drift)
+
+```bash
+flutter pub add tracelens tracelens_drift
+```
+
+```dart
+final lens = TraceLens.local(); // refuses to start in release builds
+
+final db = AppDatabase(
+  driftDatabase(name: 'app')
+      .interceptWith(TraceLensDriftInterceptor(lens, database: 'main')),
+);
+
+await lens.trace('feed.load', () => db.loadFeed());
+```
+
+Run the app in debug or profile mode and open the **tracelens** tab in
+DevTools. For sqflite, use `tracelens_sqflite`; for exported sessions, the
+`tracelens_cli` package. See the package READMEs and
+[examples/](examples/).
 
 ## Why not an existing tool?
 

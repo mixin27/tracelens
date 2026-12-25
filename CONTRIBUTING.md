@@ -1,7 +1,7 @@
 # Contributing to tracelens
 
-Thanks for your interest! tracelens is pre-alpha, so design discussion is just
-as valuable as code.
+Thanks for your interest! tracelens has just reached 1.0, so design discussion,
+bug reports from real apps and device testing are just as valuable as code.
 
 ## Ways to help
 

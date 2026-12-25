@@ -37,9 +37,9 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  tracelens: ^0.1.0-dev.1
-  tracelens_drift: ^0.1.0-dev.1
-  tracelens_sql: ^0.1.0-dev.1
+  tracelens: ^1.0.0
+  tracelens_drift: ^1.0.0
+  tracelens_sql: ^1.0.0
   drift: ^2.36.0
   drift_flutter: ^0.3.1
 

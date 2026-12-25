@@ -1,6 +1,6 @@
 name: tracelens
 issueTracker: https://github.com/mixin27/tracelens/issues
-version: 0.1.0-dev.1
+version: 1.0.0
 # Icons.query_stats
 materialIconCodePoint: '0xe4f9'
 requiresConnection: false
