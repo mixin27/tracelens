@@ -30,11 +30,14 @@ model later.
 
 | Target | Status |
 |---|---|
-| Dart VM (macOS, Linux) | Validated, including the DevTools tab |
-| Android emulator (debug, profile) | Validated, including on-device overhead |
-| Release / product builds | Capture refuses to start; the code is tree-shaken |
-| iOS, physical devices | Not yet validated |
+| Dart VM (macOS, Linux) | Tested, including the DevTools tab |
+| Android emulator (debug, profile) | Tested, including overhead on the device |
+| iOS Simulator (debug) | Tested, including the DevTools tab |
+| Physical phones | Expected, not tested |
+| Release / product builds | Capture refuses to start; the code is left out of the binary |
 | Web | The session model and rules compile for the web; database capture is for native SQLite |
+
+[Compatibility](/reference/compatibility/) has the details for each package.
 
 ## How it compares
 

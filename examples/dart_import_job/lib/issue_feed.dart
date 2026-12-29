@@ -1,4 +1,4 @@
-/// Synthetic issue-feed workload (docs/roadmap.md, "Reference workload").
+/// Synthetic issue-feed workload: a feed of issues with labels.
 /// No private data: every row is generated from its index.
 library;
 

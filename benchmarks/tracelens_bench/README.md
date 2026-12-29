@@ -1,7 +1,8 @@
 # tracelens_bench
 
 Overhead benchmarks and the soak test for tracelens. Not published. Synthetic
-data only. Method and results: [docs/performance.md](../../docs/performance.md).
+data only. Method and results: [docs/performance.md](../../docs/performance.md) and
+[Performance](https://tracelens.kyawzayartun.com/concepts/performance/).
 
 ```bash
 dart run bin/overhead.dart [--runs 30] [--warmups 5] [--json out.json]

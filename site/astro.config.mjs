@@ -68,6 +68,7 @@ export default defineConfig({
 						{ label: 'CLI', slug: 'reference/cli' },
 						{ label: 'Session file format', slug: 'reference/session-format' },
 						{ label: 'VM service protocol', slug: 'reference/vm-protocol' },
+						{ label: 'Compatibility', slug: 'reference/compatibility' },
 					],
 				},
 			],

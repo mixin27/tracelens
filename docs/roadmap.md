@@ -1,5 +1,7 @@
 # Roadmap
 
+Maintainer document. Do not link to it from public text (see AGENTS.md).
+
 1.0 is a **lean, development-time profiler** for Dart and Flutter apps that use
 Drift or sqflite (see [ADR 0002](adr/0002-lean-1.0-scope.md)). Each milestone
 ends with a reviewable change, a runnable example, tests and an evidence entry.
@@ -12,6 +14,23 @@ ends with a reviewable change, a runnable example, tests and an evidence entry.
 | **M3 DevTools** | Queries table, query detail, simple timeline, file import | Live on Android/iOS (debug and profile) and Dart VM; import matches CLI output | Dart VM live check and import/CLI parity done ([ADR 0008](adr/0008-m3-devtools-extension.md)); Android emulator live (debug, profile) done in M5; iOS Simulator live (debug) done ([ADR 0011](adr/0011-ios-simulator-validation.md)); iOS profile and physical devices pending (the Simulator cannot run profile builds) |
 | **M4 Rules + plans** | App-owned plan probe; rules Q01–Q04; issue-feed fixture | CLI and panel produce identical findings on fixtures | Done on the issue-feed fixture and rule fixtures ([ADR 0009](adr/0009-m4-rules-and-plans.md)) |
 | **M5 1.0 hardening** | Overhead benchmarks (target ≤5% median slowdown with local capture), 100k-event / 30-minute soak, docs, `dart pub publish --dry-run` | Every gate has evidence. Publishing is a separate maintainer action | Done ([ADR 0010](adr/0010-m5-hardening.md)): off ≈0; local 2–6 µs/call (≤5% met on the Android emulator, not on desktop micro-workloads); soak passed; dry-runs validate. iOS Simulator checked in debug only ([ADR 0011](adr/0011-ios-simulator-validation.md)); physical devices and iOS profile pending |
+
+## Public text, 2026-12-29
+
+Public text no longer uses milestone IDs or links to this roadmap, the ADRs or
+the archived spec. This follows the convention of the headwater repository.
+
+- `tool/check_public_text.dart` scans READMEs, CHANGELOGs, COMPATIBILITY.md,
+  pubspec descriptions, site pages and the code in `lib/`, `bin/`,
+  `example/` and `examples/`. `docs/` and `probes/` are exempt. It checks its
+  own patterns first, and checks that the site's compatibility page matches
+  COMPATIBILITY.md. CI runs it in the `latest` job.
+- The 1.0.0 CHANGELOGs are now feature lists. pub.dev shows the old text until
+  the next release.
+- New `COMPATIBILITY.md` and site page say where each package was tested.
+  It replaces the README's link to this roadmap.
+- CLI exit code 1 is now described as reserved, without naming a future command.
+  The code itself is unchanged.
 
 ## After 1.0
 

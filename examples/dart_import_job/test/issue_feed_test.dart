@@ -24,7 +24,7 @@ void main() {
     final r = await runFeed(db, lens);
     await db.close();
 
-    // Fixture values from docs/archive/original-spec.md §9.
+    // Expected values of the issue-feed fixture.
     expect(r.firstPage, hasLength(50));
     expect(r.firstPage.last.id, 11754);
     expect(r.firstPage.last.updated, 1175);

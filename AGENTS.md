@@ -29,6 +29,13 @@ this repository. Human contributors should read CONTRIBUTING.md.
 6. **No publishing.** Never run `dart pub publish` without `--dry-run`.
    Publishing is a maintainer action.
 7. Preserve unrelated changes. Do not scaffold packages a milestone does not need.
+8. **Public text stays free of planning content.** READMEs, CHANGELOGs,
+   COMPATIBILITY.md, pubspec descriptions, the site (`site/`), code comments in
+   `lib/` and `bin/`, and examples describe only what exists today. No
+   milestone IDs (M1, M2, ...), roadmap or plan wording, promises, or spec
+   references. Do not link to `docs/roadmap.md`, `docs/adr/` or
+   `docs/archive/` from them. `dart run tool/check_public_text.dart` enforces
+   it. Plans and evidence belong in `docs/`.
 
 ## Before finishing a session
 
@@ -36,6 +43,7 @@ Run the checks that apply:
 
 ```bash
 dart format --set-exit-if-changed .
+dart run tool/check_public_text.dart
 dart analyze            # flutter analyze for Flutter packages
 dart test               # flutter test for Flutter packages
 ```
