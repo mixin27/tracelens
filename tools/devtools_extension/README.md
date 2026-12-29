@@ -6,7 +6,7 @@ depends on a tracelens adapter gets the tab. It is not published on its own.
 
 ## What it shows
 
-- **Findings.** Rules Q01–Q04 (see `docs/rules.md`), ranked by severity,
+- **Findings.** Rules Q01–Q04 (see [the rules](https://tracelens.kyawzayartun.com/rules/overview/)), ranked by severity,
   with evidence, limitations, an experiment and a recheck. "Open query" and
   "Timeline" jump to the shape or the parent span.
 - **Queries.** Grouped shapes (all observed calls, including evicted ones,

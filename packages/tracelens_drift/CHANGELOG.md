@@ -1,8 +1,9 @@
 ## 1.0.0
 
-First release: a development-time profiler (capture refuses to start in release builds).
+First release. Drift adapter for tracelens.
 
-### Development history (M1–M5)
-
-- M2: watchTraced helpers for watch streams.
-- M4: driftExplain for PlanProbe.
+- `TraceLensDriftInterceptor` records each statement, transaction (including
+  nested savepoints) and batch. Results, errors and transaction behavior are
+  unchanged.
+- `watchTraced` follows watch streams: each listener and each emitted result.
+- `driftExplain` lets `PlanProbe` read query plans through your database.

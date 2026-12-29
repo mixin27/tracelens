@@ -1,7 +1,7 @@
 // Flutter example: profile a feed screen backed by Drift with tracelens.
 //
 // Debug and profile builds record a session that the DevTools extension
-// (milestone M3) reads over the VM service. Release builds refuse capture,
+// reads over the VM service. Release builds refuse capture,
 // which the status banner shows.
 import 'package:drift/drift.dart' hide Column, Table;
 import 'package:drift/drift.dart' as drift show Table;

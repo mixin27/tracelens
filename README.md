@@ -2,9 +2,9 @@
 
 **Find where your Dart and Flutter app actually spends its time, starting with the database.**
 
-> **Status: 1.0.0.** A development-time profiler, validated on the Dart VM
-> (macOS, Linux CI) and the Android emulator. Physical devices and iOS are not
-> yet validated; see [docs/roadmap.md](docs/roadmap.md).
+> **Status: 1.0.0.** A development-time profiler, tested on the Dart VM
+> (macOS, Linux), the Android emulator and the iOS Simulator.
+> [COMPATIBILITY.md](COMPATIBILITY.md) says where each part was tested.
 >
 > **Documentation: [tracelens.kyawzayartun.com](https://tracelens.kyawzayartun.com)**
 
@@ -85,17 +85,13 @@ tracelens complements these tools and does not replace them.
 ## Documentation
 
 The user guide lives at
-[tracelens.kyawzayartun.com](https://tracelens.kyawzayartun.com) (source in
-[site/](site/)). The design record stays in `docs/`:
+[tracelens.kyawzayartun.com](https://tracelens.kyawzayartun.com) (source in [site/](site/)):
 
-- [Architecture](docs/architecture.md)
-- [Privacy model](docs/privacy.md)
-- [Driver integration notes](docs/drivers.md)
-- [DevTools extension](docs/devtools.md)
-- [Rules and query plans](docs/rules.md)
-- [Performance](docs/performance.md)
-- [Roadmap](docs/roadmap.md)
-- [Architecture decision records](docs/adr/)
+- [Getting started](https://tracelens.kyawzayartun.com/start/introduction/)
+- [Rules Q01–Q04](https://tracelens.kyawzayartun.com/rules/overview/)
+- [Privacy](https://tracelens.kyawzayartun.com/concepts/privacy/)
+- [Performance](https://tracelens.kyawzayartun.com/concepts/performance/)
+- [Compatibility](COMPATIBILITY.md)
 
 ## Contributing
 

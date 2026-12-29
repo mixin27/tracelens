@@ -13,4 +13,4 @@ flutter run --release        # banner shows capture refused
 rules flag as Q02) and captures plans with `PlanProbe` (Q04 shows the label
 scan). **Measure overhead** compares an uninstrumented copy of the database
 with the instrumented one in alternating pairs and prints the median; use it
-in profile mode (see `docs/performance.md`).
+in profile mode (see [Performance](https://tracelens.kyawzayartun.com/concepts/performance/)).

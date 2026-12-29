@@ -33,4 +33,4 @@ final session = lens.snapshot().toJson(); // write to a .tracelens.json file
   summaries without `dart:io`, `dart:developer` or Flutter, so it also works on
   the web.
 
-Database adapters: `tracelens_drift` (and `tracelens_sqflite` in M2).
+Database adapters: `tracelens_drift` and `tracelens_sqflite`.

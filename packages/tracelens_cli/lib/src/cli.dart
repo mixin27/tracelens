@@ -10,7 +10,7 @@ abstract final class ExitCodes {
   /// Valid input / command succeeded.
   static const int ok = 0;
 
-  /// A regression budget was exceeded (reserved for `compare`).
+  /// Reserved. No command returns it.
   static const int regression = 1;
 
   /// Invalid input or usage.

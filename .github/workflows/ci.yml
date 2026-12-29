@@ -43,6 +43,10 @@ jobs:
             flutter pub downgrade $(cat tool/direct_dependencies.txt)
           fi
 
+      - name: Public text
+        if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'
+        run: dart run tool/check_public_text.dart
+
       - name: Format
         if: steps.ws.outputs.present == 'true' && matrix.resolution == 'latest'
         run: dart format --output=none --set-exit-if-changed .

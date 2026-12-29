@@ -8,7 +8,7 @@ dart pub global activate tracelens_cli
 tracelens validate run.tracelens.json
 tracelens report run.tracelens.json            # text table
 tracelens report run.tracelens.json --format json
-tracelens findings run.tracelens.json  # rules Q01–Q04, see docs/rules.md
+tracelens findings run.tracelens.json  # rules Q01–Q04
 ```
 
 Inside this repository, run `dart run tracelens_cli report <file>` instead.
@@ -16,9 +16,11 @@ Inside this repository, run `dart run tracelens_cli report <file>` instead.
 | Exit code | Meaning |
 |---|---|
 | 0 | Valid / ok |
-| 1 | Regression (reserved for `compare`, post-1.0) |
+| 1 | Reserved. No command returns it |
 | 2 | Invalid input or usage |
 | 3 | Incompatible version or insufficient evidence |
+
+[The rules](https://tracelens.kyawzayartun.com/rules/overview/) explain each finding and the experiment to try.
 
 The report sorts by total time. Totals are sums of durations and can exceed
 wall time when calls overlap. Percentiles are histogram bucket bounds.

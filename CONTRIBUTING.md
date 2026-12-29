@@ -23,6 +23,10 @@ bug reports from real apps and device testing are just as valuable as code.
    Mark it unavailable instead.
 4. **Significant decisions get an ADR.** Copy the format of an existing file in
    `docs/adr/`.
+5. **Public text describes the present.** READMEs, changelogs,
+   `COMPATIBILITY.md`, package descriptions, the docs site and code comments
+   say what tracelens does now. Plans, milestones and decisions belong in
+   `docs/`. CI runs `dart run tool/check_public_text.dart`.
 
 ## Repository setup
 

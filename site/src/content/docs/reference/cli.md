@@ -20,7 +20,7 @@ No Flutter and no network needed.
 | Code | Meaning |
 |---|---|
 | 0 | Valid / ok |
-| 1 | Regression (reserved for `compare`, after 1.0) |
+| 1 | Reserved. No command returns it |
 | 2 | Invalid input or usage |
 | 3 | Incompatible version or not enough evidence |
 

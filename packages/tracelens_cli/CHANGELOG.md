@@ -1,8 +1,8 @@
 ## 1.0.0
 
-First release: a development-time profiler (capture refuses to start in release builds).
+First release. Command-line tool for `.tracelens.json` sessions. No Flutter,
+no network.
 
-### Development history (M1–M5)
-
-- M3: formatting helpers now come from core.
-- M4: `findings` command (text/json, `--config`).
+- `validate` checks a session file.
+- `report` summarizes it as a text table or JSON.
+- `findings` applies rules Q01–Q04, as text or JSON, with `--config`.

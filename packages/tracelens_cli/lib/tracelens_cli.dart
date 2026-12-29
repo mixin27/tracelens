@@ -1,6 +1,6 @@
 /// Command-line tool for tracelens session files.
 ///
-/// Exit codes: 0 valid / ok, 1 regression (reserved for `compare`),
+/// Exit codes: 0 valid / ok, 1 reserved (no command returns it),
 /// 2 invalid input or usage, 3 incompatible or insufficient evidence.
 library;
 

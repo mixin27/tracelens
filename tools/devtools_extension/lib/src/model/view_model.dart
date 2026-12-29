@@ -253,7 +253,7 @@ final class QueryDetail {
   final List<TraceEvent> calls;
 
   /// Parents that ran this group, most calls first. Many calls under one
-  /// parent may indicate N+1 (rule Q02, milestone M4).
+  /// parent may indicate N+1 (rule Q02).
   final List<({String parent, String parentName, int calls})> traces;
 
   /// Where the duration was measured.

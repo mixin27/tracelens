@@ -24,5 +24,6 @@ Node 22.23.4 or newer.
   source before documenting them.
 - Screenshots in `src/assets/` use synthetic data only (the repository's
   `examples/dart_import_job --serve`).
-- `docs/` at the repository root stays the design record (ADRs, roadmap);
-  this site is the user guide.
+- Pages describe only what exists today, and do not link to the maintainer
+  documents in `docs/`.
+  `dart run tool/check_public_text.dart` checks this.
